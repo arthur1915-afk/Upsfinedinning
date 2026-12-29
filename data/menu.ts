@@ -20,7 +20,7 @@ const photos = {
   drinks: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=1000&q=85",
 };
 
-export const categories = ["All", "Breakfast", "Platters", "Seafood Boil", "Pizza", "Rice Dishes", "Sauce", "Pasta", "Pepper Soup", "Soup", "Grilled", "Pepper Meat", "Tea", "Shawarma", "Extras", "Main Course", "Drinks Menu", "Whiskey", "Vodka", "Tequila", "Champagne", "Cognac", "Alcoholic Wine", "Non-Alcoholic Wine", "Energy Drinks"];
+export const categories = ["All", "Breakfast", "Platters", "Seafood Boil", "Pizza", "Rice Dishes", "Sauce", "Pasta", "Pepper Soup", "Soup", "Grilled", "Pepper Meat", "Tea", "Shawarma", "Extras", "Main Course", "Drinks Menu", "Whiskey", "Vodka", "Tequila", "Champagne", "Cognac", "Alcoholic Wine", "Non-Alcoholic Wine", "Energy Drinks", "Cocktails", "Mocktails"];
 
 export const menuItems: MenuItem[] = [
   { id: 1, name: "Yam & Egg Sauce", category: "Breakfast", description: "Boiled or fried yam served with egg sauce.", price: 6000, image: photos.breakfast },
@@ -117,4 +117,22 @@ export const menuItems: MenuItem[] = [
   { id: 92, name: "Pepper Meat", category: "Extras", description: "Pepper meat.", price: 3000, image: photos.grill },
   { id: 93, name: "Goat", category: "Extras", description: "Goat meat extra.", price: 3000, image: photos.grill },
   { id: 94, name: "Fish", category: "Extras", description: "Fish extra.", price: 5000, image: photos.grill },
+
+  { id: 95, name: "Sex on the Beach", category: "Cocktails", description: "Orange juice, peach and strong vodka.", price: 10500, image: photos.drinks, tag: "V12 Special Cocktails" },
+  { id: 96, name: "Long Island Iced Tea", category: "Cocktails", description: "Strong mix of tequila, vodka, whisky and gin.", price: 10000, image: photos.drinks, tag: "V12 Special Cocktails" },
+  { id: 97, name: "Tequila Sunrise", category: "Cocktails", description: "Orange juice, grenadine and tequila.", price: 10000, image: photos.drinks, tag: "V12 Special Cocktails" },
+  { id: 98, name: "Porn Star Martini", category: "Cocktails", description: "Passion liqueur, lime, vanilla and strong vodka.", price: 9000, image: photos.drinks, tag: "V12 Special Cocktails" },
+  { id: 99, name: "Classic Mijito", category: "Cocktails", description: "Fresh lemon juice, mint and white rum.", price: 7500, image: photos.drinks, tag: "V12 Special Cocktails" },
+  { id: 100, name: "Blue Hawaiian", category: "Cocktails", description: "Coconut milk and cream, pineapple juice, blue curaçao and vodka.", price: 8500, image: photos.drinks, tag: "V12 Special Cocktails" },
+  { id: 101, name: "Adios Modafuka", category: "Cocktails", description: "Strong mix of tequila, rum, vodka and gin.", price: 11000, image: photos.drinks, tag: "V12 Special Cocktails" },
+  { id: 102, name: "Whisky Sour", category: "Cocktails", description: "Fresh lemon juice, sweet and sour mix, and whisky.", price: 8000, image: photos.drinks, tag: "V12 Special Cocktails" },
+  { id: 103, name: "Mountain Top Manhattan", category: "Cocktails", description: "Angostura bitters, blue curaçao, grape juice and dry whisky.", price: 8000, image: photos.drinks, tag: "V12 Special Recipe" },
+  { id: 104, name: "Virgin Mojito", category: "Mocktails", description: "Freshly squeezed lemon juice and mint.", price: 5000, image: photos.drinks, tag: "V12 Mojito Specials" },
+  { id: 105, name: "Strawberry Mojito", category: "Mocktails", description: "Lemon juice, strawberry and mint.", price: 5500, image: photos.drinks, tag: "V12 Mojito Specials" },
+  { id: 106, name: "Orange Mojito", category: "Mocktails", description: "Lemon juice, orange juice and mint.", price: 5000, image: photos.drinks, tag: "V12 Mojito Specials" },
+  { id: 107, name: "Watermelon Mojito", category: "Mocktails", description: "Lemon juice, watermelon and mint.", price: 5500, image: photos.drinks, tag: "V12 Mojito Specials" },
+  { id: 108, name: "Virgin Colada", category: "Mocktails", description: "Pineapple juice and cream of coconut.", price: 6500, image: photos.drinks, tag: "Regular Mocktails" },
+  { id: 109, name: "Brazilian Coco Lemonade", category: "Mocktails", description: "Lemon juice, dash of bitters and grenadine.", price: 5000, image: photos.drinks, tag: "Regular Mocktails" },
+  { id: 110, name: "Blue Lagoon", category: "Mocktails", description: "Lemon juice, pineapple juice and curaçao.", price: 6000, image: photos.drinks, tag: "Regular Mocktails" },
+  { id: 111, name: "Pine Slushie", category: "Mocktails", description: "Pineapple and triple sec.", price: 6500, image: photos.drinks, tag: "Regular Mocktails" },
 ];
