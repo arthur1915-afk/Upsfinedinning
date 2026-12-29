@@ -23,7 +23,7 @@ const photos = {
 export const categories = ["All", "Breakfast", "Platters", "Seafood Boil", "Pizza", "Rice Dishes", "Sauce", "Pasta", "Pepper Soup", "Soup", "Grilled", "Pepper Meat", "Tea", "Shawarma", "Extras", "Main Course", "Drinks Menu", "Whiskey", "Vodka", "Tequila", "Champagne", "Cognac", "Alcoholic Wine", "Non-Alcoholic Wine", "Energy Drinks", "Cocktails", "Mocktails", "Liqueurs", "Soft Drinks", "Beer", "Smoothies"];
 
 export const menuItems: MenuItem[] = [
-  { id: 1, name: "Yam & Egg Sauce", category: "Breakfast", description: "Boil or fried yam served with egg sauce.", price: 6000, image: "https://upload.wikimedia.org/wikipedia/commons/1/1d/Boiled_Yam_with_Egg_Source.jpg" },
+  { id: 1, name: "Yam & Egg Sauce", category: "Breakfast", description: "Boil or fried yam served with egg sauce.", price: 6000, image: "https://www.allnigerianrecipes.com/wp-content/uploads/2019/03/yam-and-egg-sauce.jpg" },
   { id: 2, name: "Plantain & Egg Sauce", category: "Breakfast", description: "Boil or fried plantain served with egg sauce.", price: 6000, image: "https://www.allnigerianrecipes.com/wp-content/uploads/2019/03/fried-plantain-and-egg-sauce.jpg" },
   { id: 3, name: "Special Noodles", category: "Breakfast", description: "Special noodles.", price: 4500, image: "https://assets.zyrosite.com/cdn-cgi/image/format%3Dauto%2Cw%3D1920%2Cfit%3Dcrop/YyvZgPMGgyFEbLG9/c71ebb21-a8bc-4969-ae65-3aeaedf2bd33-YD0Bb7RrV0cx0qxQ.jpeg" },
   { id: 4, name: "English Breakfast", category: "Breakfast", description: "Eggs, sausage, bacon, baked beans, mushrooms, hash browns and toast.", price: 8000, image: "https://commons.wikimedia.org/wiki/Special:FilePath/British_breakfast.jpg" },
