@@ -9,14 +9,14 @@ export type MenuItem = {
 };
 
 const photos = {
-  breakfast: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=1000&q=85",
-  starters: "https://images.unsplash.com/photo-1541014741259-de529411b96a?auto=format&fit=crop&w=1000&q=85",
-  mains: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85",
+  breakfast: "https://www.peko-peko.fr/recettes/egg-sauce/main.jpg_large.jpg",
+  starters: "https://www.thezionkitchen.com/_next/image?q=75&url=%2Fimages%2Fdishes%2Fsuya.png&w=3840",
+  mains: "https://www.nairaland.com/attachments/13891920_1777610065464223767448876906711765604615476n_jpeg8e51b91290126c775b2bddd81650dedc",
   pizza: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=85",
-  rice: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=1000&q=85",
+  rice: "https://www.nairaland.com/attachments/13891920_1777610065464223767448876906711765604615476n_jpeg8e51b91290126c775b2bddd81650dedc",
   pasta: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1000&q=85",
-  soup: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1000&q=85",
-  grill: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=1000&q=85",
+  soup: "https://www.thezionkitchen.com/_next/image?q=75&url=%2Fimages%2Fdishes%2Fegusi.png&w=3840",
+  grill: "https://www.thezionkitchen.com/_next/image?q=75&url=%2Fimages%2Fdishes%2Fsuya.png&w=3840",
   drinks: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=1000&q=85",
 };
 
