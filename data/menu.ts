@@ -116,7 +116,7 @@ export const menuItems: MenuItem[] = [
   { id: 91, name: "Pepper Chicken", category: "Extras", description: "Pepper chicken.", price: 4000, image: "https://images.squarespace-cdn.com/content/v1/5f3ec22739e0ce0a5b5131a0/1689501471330-AX5R9V6G2Z6V81LO7OHD/Peppered%2Bsoft%2Bchicken.jpg" },
   { id: 92, name: "Pepper Meat", category: "Extras", description: "Pepper meat.", price: 3000, image: "https://cheflolaskitchen.com/wp-content/uploads/2023/05/nigerian-suya-27.jpg" },
   { id: 93, name: "Goat", category: "Extras", description: "Goat meat extra.", price: 3000, image: "https://assets.bigcartel.com/product_images/412762398/ea86ca989150acd197381eacdd866b4c.jpg?auto=format&fit=max&w=2000" },
-  { id: 94, name: "Fish", category: "Extras", description: "Fish extra.", price: 5000, image: "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=1000&q=85" },
+  { id: 94, name: "Fish", category: "Extras", description: "Fish extra.", price: 5000, image: "https://i0.wp.com/www.afrolems.com/wp-content/uploads/2017/02/Barbecue-fish.jpg?ssl=1" },
 
   { id: 95, name: "Sex on the Beach", category: "Cocktails", description: "Orange juice, peach and strong vodka.", price: 10500, image: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?auto=format&fit=crop&w=1000&q=85", tag: "V12 Special Cocktails" },
   { id: 96, name: "Long Island Iced Tea", category: "Cocktails", description: "Strong mix of tequila, vodka, whisky and gin.", price: 10000, image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=85", tag: "V12 Special Cocktails" },
