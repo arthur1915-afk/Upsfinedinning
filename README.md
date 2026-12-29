@@ -48,7 +48,7 @@ The application scaffold and setup instructions will be added in the next implem
 
 ## Current implementation
 
-The initial Next.js customer-facing experience is scaffolded in `app/` with a responsive landing page, section navigation, menu category filtering, cart preview, reservation form preview, gallery, events and rewards sections.
+The Next.js customer-facing experience in `app/` uses a luxury editorial visual direction: warm ivory surfaces, restrained gold accents, refined serif typography, large food photography and generous spacing. It includes responsive navigation, searchable/category-filtered menu browsing, a cart preview, reservation request layout, events and experiences, and a loyalty/rewards section.
 
 The initial menu catalogue is in `data/menu.ts`, transcribed from the supplied UP's printed menu. Prices are stored as whole NGN amounts in this static seed file for the prototype; the production database will store money as integer kobo. Pizza entries currently show the printed small-size starting price; medium and large size selection must be added before live ordering.
 
@@ -62,4 +62,4 @@ Food photography in the first pass is illustrative stock imagery, not verified p
 4. Run `npm run dev`.
 5. Open `http://localhost:3000`.
 
-The customer-facing forms and cart are currently frontend previews. They do not yet submit orders, process payments, persist reservations, or issue loyalty points. Those capabilities require the Supabase schema, server-side APIs, and payment integration.
+A starter Supabase data model is provided in `supabase/migrations/202612290001_initial_restaurant_schema.sql` for menu management, reservations, events, orders, order items and loyalty. Review and apply it in the Supabase SQL Editor. The customer-facing cart, checkout, reservation and rewards flows remain frontend previews until server-side APIs, Supabase credentials, staff workflows and a payment provider are configured. No live payments or reservations are being accepted yet.
