@@ -44,3 +44,22 @@ The initial catalogue will be transcribed from the supplied eight-page UP's menu
 ## Local development
 
 The application scaffold and setup instructions will be added in the next implementation phase.
+
+
+## Current implementation
+
+The initial Next.js customer-facing experience is scaffolded in `app/` with a responsive landing page, section navigation, menu category filtering, cart preview, reservation form preview, gallery, events and rewards sections.
+
+The initial menu catalogue is in `data/menu.ts`, transcribed from the supplied UP's printed menu. Prices are stored as whole NGN amounts in this static seed file for the prototype; the production database will store money as integer kobo. Pizza entries currently show the printed small-size starting price; medium and large size selection must be added before live ordering.
+
+Food photography in the first pass is illustrative stock imagery, not verified photographs of UP's actual dishes. Replace it with restaurant-owned images before launch.
+
+## Run locally
+
+1. Install Node.js 20 or newer.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local` when Supabase is ready.
+4. Run `npm run dev`.
+5. Open `http://localhost:3000`.
+
+The customer-facing forms and cart are currently frontend previews. They do not yet submit orders, process payments, persist reservations, or issue loyalty points. Those capabilities require the Supabase schema, server-side APIs, and payment integration.
