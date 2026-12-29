@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, ArrowRight, CalendarDays, Check, ChevronDown, Clock3, Instagram, MapPin, Menu as MenuIcon, Minus, Plus, ShoppingBag, Sparkles, Utensils, X } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock3, MapPin, Menu as MenuIcon, Minus, Plus, ShoppingBag, Sparkles, Utensils, X } from "lucide-react";
 
 import { categories, menuItems } from "@/data/menu";
 const money = (amount: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(amount);
