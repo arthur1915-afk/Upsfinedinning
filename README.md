@@ -48,7 +48,7 @@ The application scaffold and setup instructions will be added in the next implem
 
 ## Current implementation
 
-The Next.js customer-facing experience in `app/` uses a luxury editorial visual direction: warm ivory surfaces, restrained gold accents, refined serif typography, large food photography and generous spacing. It includes responsive navigation, searchable/category-filtered menu browsing, a cart preview, reservation request layout, events and experiences, and a loyalty/rewards section.
+The Next.js customer-facing experience in `app/` uses a luxury editorial visual direction: Afro-modern luxury: warm cream, terracotta, ochre and espresso tones, geometric pattern accents, expressive serif typography and welcoming food photography. It includes responsive navigation, searchable/category-filtered menu browsing, a cart preview, reservation request layout, events and experiences, and a loyalty/rewards section.
 
 The initial menu catalogue is in `data/menu.ts`, transcribed from the supplied UP's printed menu. Prices are stored as whole NGN amounts in this static seed file for the prototype; the production database will store money as integer kobo. Pizza entries currently show the printed small-size starting price; medium and large size selection must be added before live ordering.
 
