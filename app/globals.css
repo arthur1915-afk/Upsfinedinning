@@ -7,3 +7,5 @@
 
 .noir-quick-menu{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(120deg,#191715,#100f0e)}.noir-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.noir-quick-grid a{position:relative;display:flex;min-height:155px;flex-direction:column;justify-content:end;overflow:hidden;border:1px solid var(--line);background:linear-gradient(145deg,rgba(200,166,106,.12),rgba(0,0,0,.08));padding:20px;transition:border-color .2s,transform .2s}.noir-quick-grid a:hover{transform:translateY(-3px);border-color:var(--gold)}.noir-quick-grid span{position:absolute;top:16px;right:18px;color:var(--gold);font-family:Georgia,serif;font-size:13px}.noir-quick-grid b{font-family:Georgia,serif;font-size:22px;font-weight:400}.noir-quick-grid small{margin-top:7px;color:#938b80;font-size:9px;letter-spacing:.06em}
 @media(max-width:767px){.noir-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.noir-quick-grid a{min-height:135px;padding:15px}.noir-quick-grid b{font-size:18px}}
+
+.noir-dish-image.bottle-image{background-size:contain;background-repeat:no-repeat;background-color:#f5f3ee}
