@@ -8,7 +8,7 @@ const categories = ["All", "Breakfast", "Starters", "Mains", "Pizza", "Pasta", "
 const menuItems: MenuItem[] = [
   { id: 1, name: "Menu collection coming soon", category: "Mains", description: "Our full kitchen menu and verified NGN prices will appear here.", price: 0, image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85", tag: "UP'S MENU" },
   { id: 2, name: "Fresh from the kitchen", category: "Starters", description: "Food photography and descriptions will be matched to the restaurant's approved menu.", price: 0, image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?auto=format&fit=crop&w=900&q=85" },
-  { id: 3, name: "Something to share", category: "Pizza", description: "Menu items, options and prices will be imported after verification.", price: 0, image: "https://images.unsplash.com/photo-157 pizza?auto=format&fit=crop&w=900&q=85" },
+  { id: 3, name: "Something to share", category: "Pizza", description: "Menu items, options and prices will be imported after verification.", price: 0, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=85" },
 ];
 const money = (amount: number) => new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(amount);
 
