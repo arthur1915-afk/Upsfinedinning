@@ -271,3 +271,5 @@ export const menuItems: MenuItem[] = [
   { id: 245, name: "Pina Colada", category: "Smoothies", description: "Pina Colada.", price: 7000, image: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=1000&q=85" },
   { id: 246, name: "Tropical Water", category: "Smoothies", description: "Tropical Water.", price: 7000, image: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=1000&q=85" },
 ];
+
+// Redeploy after correcting the champagne product imagery; no menu data changed.
