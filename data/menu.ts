@@ -66,7 +66,7 @@ export const menuItems: MenuItem[] = [
   { id: 41, name: "Chicken Curry Sauce", category: "Sauce", description: "Chicken curry sauce.", price: 5000, image: "https://www.africanbites.com/wp-content/uploads/2019/01/IMG_1372.jpg" },
   { id: 42, name: "Seafood Sauce", category: "Sauce", description: "Seafood sauce.", price: 7000, image: "https://www.nairaland.com/attachments/10959271_seafoodokro_jpeg_jpeg1b56754406e1e4688201057c39ecd6bc" },
   { id: 43, name: "Beef Sauce", category: "Sauce", description: "Beef sauce.", price: 5000, image: "https://www.africanbites.com/wp-content/uploads/2019/03/IMG_2396.jpg" },
-  { id: 44, name: "Liver Sauce", category: "Sauce", description: "Liver sauce.", price: 5000, image: "https://www.myactivekitchen.com/wp-content/uploads/2020/06/Nigerian-fried-liver-sauce-3.jpg" },
+  { id: 44, name: "Liver Sauce", category: "Sauce", description: "Liver sauce.", price: 5000, image: "https://www.africanbites.com/wp-content/uploads/2021/06/IMG_8387.jpg" },
   { id: 45, name: "Vegetable Sauce", category: "Sauce", description: "Vegetable sauce.", price: 500, image: "https://www.myactivekitchen.com/wp-content/uploads/2020/02/Nigerian-vegetable-sauce-4.jpg" },
   { id: 46, name: "Egg Sauce", category: "Sauce", description: "Egg sauce.", price: 5000, image: "https://www.peko-peko.fr/recettes/egg-sauce/main.jpg_large.jpg" },
   { id: 47, name: "Seafood Pasta Creamy", category: "Pasta", description: "Seafood pasta creamy.", price: 8000, image: "https://images.squarespace-cdn.com/content/v1/5e488e1b56c7a101dec145c6/0d39866d-3935-4be9-a648-bfd96827f7ba/CREAMY%2BKING%2BPRAWNS.00_00_43_14.Still377.jpg" },
