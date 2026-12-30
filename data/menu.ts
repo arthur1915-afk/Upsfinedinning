@@ -65,7 +65,7 @@ export const menuItems: MenuItem[] = [
   { id: 40, name: "Fried Rice", category: "Rice Dishes", description: "Fried rice.", price: 3000, image: "https://sportal365images.com/process/smp-images-production/pulse.ng/14042025/5bc627d8-8d9c-42cb-8117-a1c7f01cfef3.jpg?operations=autocrop%28700%3A467%29" },
   { id: 41, name: "Chicken Curry Sauce", category: "Sauce", description: "Chicken curry sauce.", price: 5000, image: "https://www.africanbites.com/wp-content/uploads/2019/01/IMG_1372.jpg" },
   { id: 42, name: "Seafood Sauce", category: "Sauce", description: "Seafood sauce.", price: 7000, image: "https://www.nairaland.com/attachments/10959271_seafoodokro_jpeg_jpeg1b56754406e1e4688201057c39ecd6bc" },
-  { id: 43, name: "Beef Sauce", category: "Sauce", description: "Beef sauce.", price: 5000, image: "https://www.myactivekitchen.com/wp-content/uploads/2019/07/Nigerian-beef-stew-5.jpg" },
+  { id: 43, name: "Beef Sauce", category: "Sauce", description: "Beef sauce.", price: 5000, image: "https://www.africanbites.com/wp-content/uploads/2019/03/IMG_2396.jpg" },
   { id: 44, name: "Liver Sauce", category: "Sauce", description: "Liver sauce.", price: 5000, image: "https://www.myactivekitchen.com/wp-content/uploads/2020/06/Nigerian-fried-liver-sauce-3.jpg" },
   { id: 45, name: "Vegetable Sauce", category: "Sauce", description: "Vegetable sauce.", price: 500, image: "https://www.myactivekitchen.com/wp-content/uploads/2020/02/Nigerian-vegetable-sauce-4.jpg" },
   { id: 46, name: "Egg Sauce", category: "Sauce", description: "Egg sauce.", price: 5000, image: "https://www.peko-peko.fr/recettes/egg-sauce/main.jpg_large.jpg" },
