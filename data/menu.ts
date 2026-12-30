@@ -63,7 +63,7 @@ export const menuItems: MenuItem[] = [
   { id: 38, name: "Coconut Rice", category: "Rice Dishes", description: "Coconut rice.", price: 6000, image: "https://eatwellabi.com/wp-content/uploads/2022/01/Coconut-rice-9.jpg" },
   { id: 39, name: "Jollof Rice", category: "Rice Dishes", description: "Jollof rice.", price: 3000, image: "https://assets.epicurious.com/photos/5e2f664178858f0008767651/master/pass/JollofRice_RECIPE_012320_146.jpg" },
   { id: 40, name: "Fried Rice", category: "Rice Dishes", description: "Fried rice.", price: 3000, image: "https://sportal365images.com/process/smp-images-production/pulse.ng/14042025/5bc627d8-8d9c-42cb-8117-a1c7f01cfef3.jpg?operations=autocrop%28700%3A467%29" },
-  { id: 41, name: "Chicken Curry Sauce", category: "Sauce", description: "Chicken curry sauce.", price: 5000, image: "https://www.africanbites.com/wp-content/uploads/2019/01/IMG_1372.jpg" },
+  { id: 41, name: "Chicken Curry Sauce", category: "Sauce", description: "Chicken curry sauce.", price: 5000, image: "https://www.recipetineats.com/tachyon/2020/03/Curried-Chicken_9.jpg" },
   { id: 42, name: "Seafood Sauce", category: "Sauce", description: "Seafood sauce.", price: 7000, image: "https://www.nairaland.com/attachments/10959271_seafoodokro_jpeg_jpeg1b56754406e1e4688201057c39ecd6bc" },
   { id: 43, name: "Beef Sauce", category: "Sauce", description: "Beef sauce.", price: 5000, image: "https://www.africanbites.com/wp-content/uploads/2019/03/IMG_2396.jpg" },
   { id: 44, name: "Liver Sauce", category: "Sauce", description: "Liver sauce.", price: 5000, image: "https://image.popmama.com/post/20240614/1718370709892-050d7c823376e5868043b1f6ae8078e6-07042e50a781492c2e02d134dffaeb57.jpg" },
