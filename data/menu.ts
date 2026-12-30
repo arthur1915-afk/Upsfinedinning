@@ -266,10 +266,10 @@ export const menuItems: MenuItem[] = [
   { id: 240, name: "Vanilla lala", category: "Mocktails", description: "Vanilla lala.", price: 7000, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=1200&q=85" },
   { id: 241, name: "Lavish Twist", category: "Mocktails", description: "Lavish Twist.", price: 7500, image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=1200&q=85" },
   { id: 242, name: "Man Kiwi Blast", category: "Mocktails", description: "Man Kiwi Blast.", price: 7500, image: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=1200&q=85" },
-  { id: 243, name: "Strawberry Banana", category: "Smoothies", description: "Strawberry Banana.", price: 7000, image: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=1000&q=85" },
-  { id: 244, name: "Man Rush", category: "Smoothies", description: "Man Rush.", price: 7000, image: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=1000&q=85" },
-  { id: 245, name: "Pina Colada", category: "Smoothies", description: "Pina Colada.", price: 7000, image: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=1000&q=85" },
-  { id: 246, name: "Tropical Water", category: "Smoothies", description: "Tropical Water.", price: 7000, image: "https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&w=1000&q=85" },
+  { id: 243, name: "Strawberry Banana", category: "Smoothies", description: "Strawberry Banana.", price: 7000, image: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=1200&q=85" },
+  { id: 244, name: "Man Rush", category: "Smoothies", description: "Man Rush.", price: 7000, image: "https://images.unsplash.com/photo-1570197788417-0e82375c9371?auto=format&fit=crop&w=1200&q=85" },
+  { id: 245, name: "Pina Colada", category: "Smoothies", description: "Pina Colada.", price: 7000, image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=1200&q=85" },
+  { id: 246, name: "Tropical Water", category: "Smoothies", description: "Tropical Water.", price: 7000, image: "https://images.unsplash.com/photo-1502741224143-90386d7f8c82?auto=format&fit=crop&w=1200&q=85" },
 ];
 
 // Redeploy after correcting the champagne product imagery; no menu data changed.
