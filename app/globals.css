@@ -9,3 +9,5 @@
 @media(max-width:767px){.noir-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.noir-quick-grid a{min-height:135px;padding:15px}.noir-quick-grid b{font-size:18px}}
 
 .noir-dish-image.bottle-image{background-size:contain;background-repeat:no-repeat;background-color:#f5f3ee}
+
+.noir-menu-switch{display:flex;width:max-content;margin:28px auto 0;border:1px solid var(--gold)}.noir-menu-switch button{min-width:130px;padding:13px 28px;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;transition:background .2s,color .2s}.noir-menu-switch button+button{border-left:1px solid var(--gold)}.noir-menu-switch button.active{background:var(--gold);color:#171411}@media(max-width:767px){.noir-menu-switch{margin-top:22px}.noir-menu-switch button{min-width:112px;padding:12px 20px}}
