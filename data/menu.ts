@@ -74,7 +74,7 @@ export const menuItems: MenuItem[] = [
   { id: 49, name: "Singapore Noodles", category: "Pasta", description: "Singapore noodles.", price: 8000, image: "https://www.recipetineats.com/tachyon/2024/04/Easy-Singapore-chicken-vermicelli-noodles-7.jpg?resize=1200%2C1500&zoom=0.86" },
   { id: 50, name: "Asun Pasta", category: "Pasta", description: "Asun pasta.", price: 8000, image: "https://images.squarespace-cdn.com/content/v1/54222358e4b0ef23d87a996b/f6daa16d-d7d1-41d1-9adf-9292cdca1829/A9A099BC-F1CB-4958-885D-77EB8FAA33A8.jpeg" },
   { id: 51, name: "Jollof with Spaghetti", category: "Pasta", description: "Jollof with spaghetti.", price: 8000, image: "https://www.myactivekitchen.com/wp-content/uploads/2015/03/nigerian-jollof-spaghetti-recipe-img-7.jpg" },
-  { id: 52, name: "Bolognese Sauce", category: "Pasta", description: "Bolognese sauce.", price: 8000, image: "https://www.recipetineats.com/tachyon/2019/11/Spaghetti-Bolognese_6.jpg" },
+  { id: 52, name: "Bolognese Sauce", category: "Pasta", description: "Bolognese sauce.", price: 8000, image: "https://www.sipandfeast.com/wp-content/uploads/2023/12/spaghetti-bolognese-recipe-snippet.jpg" },
   { id: 53, name: "Alfredo Pasta", category: "Pasta", description: "Alfredo pasta.", price: 8000, image: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1000&q=85" },
   { id: 54, name: "Chicken Pasta Jollof", category: "Pasta", description: "Chicken pasta jollof.", price: 8000, image: "https://www.myactivekitchen.com/wp-content/uploads/2020/07/Jollof-spaghetti-5.jpg" },
   { id: 55, name: "Fisherman Soup", category: "Soup", description: "Fisherman soup.", price: 10000, image: "https://greatgracekitchenandgrocery.com/cdn/shop/files/FishermanSoup_1800x1800.jpg?v=1748894595" },
