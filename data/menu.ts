@@ -24,7 +24,7 @@ export const categories = ["All", "Breakfast", "Platters", "Seafood Boil", "Pizz
 
 export const menuItems: MenuItem[] = [
   { id: 1, name: "Yam & Egg Sauce", category: "Breakfast", description: "Boil or fried yam served with egg sauce.", price: 6000, image: "https://upload.wikimedia.org/wikipedia/commons/e/e5/Boiled_Yam_and_Egg_Sauce.jpg" },
-  { id: 2, name: "Plantain & Egg Sauce", category: "Breakfast", description: "Boil or fried plantain served with egg sauce.", price: 6000, image: "https://labisifoods.com.ng/wp-content/uploads/2024/07/Untitled-design-54.png" },
+  { id: 2, name: "Plantain & Egg Sauce", category: "Breakfast", description: "Boil or fried plantain served with egg sauce.", price: 6000, image: "https://cdn.shopify.com/s/files/1/0067/1576/8885/files/Glory_Bosah_1024x1024.jpg?v=1707840862" },
   { id: 3, name: "Special Noodles", category: "Breakfast", description: "Special noodles.", price: 4500, image: "https://assets.zyrosite.com/cdn-cgi/image/format%3Dauto%2Cw%3D1920%2Cfit%3Dcrop/YyvZgPMGgyFEbLG9/c71ebb21-a8bc-4969-ae65-3aeaedf2bd33-YD0Bb7RrV0cx0qxQ.jpeg" },
   { id: 4, name: "English Breakfast", category: "Breakfast", description: "Eggs, sausage, bacon, baked beans, mushrooms, hash browns and toast.", price: 8000, image: "https://commons.wikimedia.org/wiki/Special:FilePath/British_breakfast.jpg" },
   { id: 5, name: "Loaded Fries", category: "Breakfast", description: "Crispy golden fries topped with melted cheese, chicken, bacon and savoury sauce.", price: 7500, image: "https://media-assets.swiggy.com/swiggy/image/upload/fl_lossy%2Cf_auto%2Cq_auto%2Cw_400/czau5de5dcneyquhkmu8" },
