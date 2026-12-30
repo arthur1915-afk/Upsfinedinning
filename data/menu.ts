@@ -95,7 +95,7 @@ export const menuItems: MenuItem[] = [
   { id: 70, name: "BBQ Wings", category: "Grilled", description: "BBQ wings.", price: 7000, image: "https://spices.com/cdn/shop/products/f88505204205cc1f73feb514c7316f5857967733579f3f3492045565cec9dc9d_eb24f8a3-2ab5-4955-9de2-4adf373ad2e6.jpg?v=1706028478&width=1445" },
   { id: 71, name: "Turkey", category: "Pepper Meat", description: "Turkey.", price: 6000, image: "https://themewscafe.com/public/uploads/all/bbGyfNoxL854tjYBfNxKFr4KzfURnGR7j8CNvUpa.jpg" },
   { id: 72, name: "Beef", category: "Pepper Meat", description: "Beef.", price: 3500, image: "https://images.squarespace-cdn.com/content/v1/66ac11b024f1fb39f298672a/5d1b0039-3292-4219-8cdb-203fab8b7f7d/Peppered%2Bbeef.jpeg" },
-  { id: 73, name: "Chicken", category: "Pepper Meat", description: "Chicken.", price: 4000, image: "https://www.myactivekitchen.com/wp-content/uploads/2021/06/nigerian-pepper-chicken-5.jpg" },
+  { id: 73, name: "Chicken", category: "Pepper Meat", description: "Chicken.", price: 4000, image: "https://images.squarespace-cdn.com/content/v1/5f3ec22739e0ce0a5b5131a0/1689501471330-AX5R9V6G2Z6V81LO7OHD/Peppered%2Bsoft%2Bchicken.jpg" },
   { id: 74, name: "Goat", category: "Pepper Meat", description: "Goat.", price: 4500, image: "https://upload.wikimedia.org/wikipedia/commons/6/6b/Peppered_goat_meat.jpg" },
   { id: 75, name: "Snail", category: "Pepper Meat", description: "Snail.", price: 8000, image: "https://flawlessjollofnation.ca/cdn/shop/products/Peppered-Snail.jpg?v=1680207969&width=1946" },
   { id: 76, name: "Bushmeat", category: "Pepper Meat", description: "Bushmeat.", price: 6000, image: "https://tcdn.mindtrip.ai/images/409353/17hkyvo.png" },
