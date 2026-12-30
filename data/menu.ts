@@ -67,7 +67,7 @@ export const menuItems: MenuItem[] = [
   { id: 42, name: "Seafood Sauce", category: "Sauce", description: "Seafood sauce.", price: 7000, image: "https://www.nairaland.com/attachments/10959271_seafoodokro_jpeg_jpeg1b56754406e1e4688201057c39ecd6bc" },
   { id: 43, name: "Beef Sauce", category: "Sauce", description: "Beef sauce.", price: 5000, image: "https://kikifoodies.com/wp-content/uploads/2025/03/ET5B9923-2-scaled.jpg" },
   { id: 44, name: "Liver Sauce", category: "Sauce", description: "Liver sauce.", price: 5000, image: "https://image.popmama.com/post/20240614/1718370709892-050d7c823376e5868043b1f6ae8078e6-07042e50a781492c2e02d134dffaeb57.jpg" },
-  { id: 45, name: "Vegetable Sauce", category: "Sauce", description: "Vegetable sauce.", price: 500, image: "https://i0.wp.com/www.ascottulip.com/cidsyree/2025/11/vegetable-sauce.jpg?fit=686%2C386&ssl=1" },
+  { id: 45, name: "Vegetable Sauce", category: "Sauce", description: "Vegetable sauce.", price: 500, image: "https://www.weeklyjollof.com/cdn/shop/files/Eforiro.jpg?v=1689239625" },
   { id: 46, name: "Egg Sauce", category: "Sauce", description: "Egg sauce.", price: 5000, image: "https://www.peko-peko.fr/recettes/egg-sauce/main.jpg_large.jpg" },
   { id: 47, name: "Seafood Pasta Creamy", category: "Pasta", description: "Seafood pasta creamy.", price: 8000, image: "https://images.squarespace-cdn.com/content/v1/5e488e1b56c7a101dec145c6/0d39866d-3935-4be9-a648-bfd96827f7ba/CREAMY%2BKING%2BPRAWNS.00_00_43_14.Still377.jpg" },
   { id: 48, name: "Seafood Pasta Jollof", category: "Pasta", description: "Seafood pasta jollof.", price: 8000, image: "https://static.bremer-gewuerzhandel.de/media/45/a9/c9/1725976897/spaghetti-frutti-di-mare-01304-00778.webp?ts=1725976897" },
