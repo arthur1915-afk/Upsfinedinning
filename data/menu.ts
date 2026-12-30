@@ -98,7 +98,7 @@ export const menuItems: MenuItem[] = [
   { id: 73, name: "Chicken", category: "Pepper Meat", description: "Chicken.", price: 4000, image: "https://lowcarbafrica.com/wp-content/uploads/2021/07/Chicken-Pepper-Soup-IG-1.jpg" },
   { id: 74, name: "Goat", category: "Pepper Meat", description: "Goat.", price: 4500, image: "https://upload.wikimedia.org/wikipedia/commons/6/6b/Peppered_goat_meat.jpg" },
   { id: 75, name: "Snail", category: "Pepper Meat", description: "Snail.", price: 8000, image: "https://flawlessjollofnation.ca/cdn/shop/products/Peppered-Snail.jpg?v=1680207969&width=1946" },
-  { id: 76, name: "Bushmeat", category: "Pepper Meat", description: "Bushmeat.", price: 6000, image: "https://upload.wikimedia.org/wikipedia/commons/a/af/Delicious_cooked_bushmeat_pepper_soup_ready_to_eat.jpg" },
+  { id: 76, name: "Bushmeat", category: "Pepper Meat", description: "Bushmeat.", price: 6000, image: "https://tcdn.mindtrip.ai/images/409353/17hkyvo.png" },
   { id: 77, name: "Chicken Shawarma", category: "Shawarma", description: "Chicken shawarma.", price: 4500, image: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=1200&q=85" },
   { id: 78, name: "Beef Shawarma", category: "Shawarma", description: "Beef shawarma.", price: 4500, image: "https://images.unsplash.com/photo-1561651823-34feb02250e4?auto=format&fit=crop&w=1200&q=85" },
   { id: 79, name: "Beef Burger", category: "Shawarma", description: "Beef burger.", price: 7500, image: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?auto=format&fit=crop&w=1200&q=85" },
