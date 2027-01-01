@@ -36,9 +36,12 @@ export default function AdminMenuManager() {
         if (insertError) throw insertError;
         categoryRows = [...categoryRows, ...((inserted || []) as Category[])];
       }
-      const { data: existingItems, error: existingError } = await supabase.from("menu_items").select("name,category_id,category:menu_categories(name)");
+      // Read menu rows without an embedded PostgREST relationship. This avoids
+      // relying on the schema cache to resolve menu_items -> menu_categories.
+      const { data: existingItems, error: existingError } = await supabase.from("menu_items").select("name,category_id");
       if (existingError) throw existingError;
-      const existingKeys = new Set((existingItems || []).map((item: any) => `${String(item.name || "").trim().toLowerCase()}::${String(item.category?.name || "").trim().toLowerCase()}`));
+      const categoryNameById = new Map(categoryRows.map(c => [c.id, c.name.trim().toLowerCase()]));
+      const existingKeys = new Set((existingItems || []).map((item: any) => `${String(item.name || "").trim().toLowerCase()}::${categoryNameById.get(item.category_id) || ""}`));
       const lookup = new Map(categoryRows.map(c => [c.name.trim().toLowerCase(), c.id]));
       const missingItems = sourceMenuItems.filter(x => !existingKeys.has(`${x.name.trim().toLowerCase()}::${x.category.trim().toLowerCase()}`));
       if (missingItems.length) {
@@ -46,10 +49,12 @@ export default function AdminMenuManager() {
         if (seedError) throw seedError;
         setMessage(`Added ${missingItems.length} missing items from the original menu to the editable catalogue.`);
       }
-      const { data, error: itemError } = await supabase.from("menu_items").select("id,category_id,name,description,price_kobo,image_url,is_available,is_featured,sort_order,category:menu_categories(name)").order("sort_order");
+      const { data, error: itemError } = await supabase.from("menu_items").select("id,category_id,name,description,price_kobo,image_url,is_available,is_featured,sort_order").order("sort_order");
       if (itemError) throw itemError;
+      const categoryNameById = new Map(categoryRows.map(c => [c.id, c.name]));
+      const hydratedItems = (data || []).map((item: any) => ({ ...item, category: { name: categoryNameById.get(item.category_id) || "Uncategorised" } })) as Item[];
       setCategories(categoryRows);
-      setItems((data || []) as unknown as Item[]);
+      setItems(hydratedItems);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not load the menu."); }
     finally { setBusy(false); }
   }, []);
