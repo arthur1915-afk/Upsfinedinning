@@ -30,7 +30,7 @@ export default function AdminMenuManager() {
       if (catError) throw catError;
       let categoryRows = (cats || []) as Category[];
       if (categoryRows.length === 0) {
-        const names = [...new Set(sourceMenuItems.map(x => x.category))];
+        const names = Array.from(new Set(sourceMenuItems.map(x => x.category)));
         const { data: inserted, error: insertError } = await supabase.from("menu_categories").insert(names.map((name, i) => ({ name, sort_order: i, is_active: true }))).select("id,name,sort_order,is_active");
         if (insertError) throw insertError;
         categoryRows = (inserted || []) as Category[];
