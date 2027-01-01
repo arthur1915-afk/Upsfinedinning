@@ -34,6 +34,10 @@ export default function AdminMenuManager() {
         const { data: inserted, error: insertError } = await supabase.from("menu_categories").insert(names.map((name, i) => ({ name, sort_order: i, is_active: true }))).select("id,name,sort_order,is_active");
         if (insertError) throw insertError;
         categoryRows = (inserted || []) as Category[];
+      }
+      const { count: existingCount, error: countError } = await supabase.from("menu_items").select("id", { count: "exact", head: true });
+      if (countError) throw countError;
+      if ((existingCount || 0) === 0) {
         const lookup = new Map(categoryRows.map(c => [c.name, c.id]));
         const { error: seedError } = await supabase.from("menu_items").insert(sourceMenuItems.map((x, i) => ({ category_id: lookup.get(x.category) || null, name: x.name, description: x.description, price_kobo: Math.round(x.price * 100), image_url: x.image || null, is_available: true, is_featured: false, sort_order: i })));
         if (seedError) throw seedError;
