@@ -25,10 +25,22 @@ export default function AdminMenuManager() {
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase is not configured. Check the Vercel environment variables."); return; }
     setBusy(true); setError("");
+    let stage = "checking admin session";
     try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) {
+        throw new Error("No active Supabase staff session. Sign in through /admin on this same website address, then reopen Menu Management.");
+      }
+      stage = "checking staff permissions";
+      const { data: staff, error: staffError } = await supabase.from("admin_users").select("is_active").eq("user_id", sessionData.session.user.id).maybeSingle();
+      if (staffError) throw staffError;
+      if (!staff?.is_active) throw new Error("This signed-in account is not an active admin_users record. Ask the Super Admin to activate staff access.");
+      stage = "loading menu categories";
       const { data: cats, error: catError } = await supabase.from("menu_categories").select("id,name,sort_order,is_active").order("sort_order");
       if (catError) throw catError;
       let categoryRows = (cats || []) as Category[];
+      stage = "creating missing menu categories";
       const existingCategoryNames = new Set(categoryRows.map(c => c.name.trim().toLowerCase()));
       const missingCategoryNames = Array.from(new Set(sourceMenuItems.map(x => x.category))).filter(name => !existingCategoryNames.has(name.trim().toLowerCase()));
       if (missingCategoryNames.length) {
@@ -38,6 +50,7 @@ export default function AdminMenuManager() {
       }
       // Read menu rows without an embedded PostgREST relationship. This avoids
       // relying on the schema cache to resolve menu_items -> menu_categories.
+      stage = "checking existing menu items";
       const { data: existingItems, error: existingError } = await supabase.from("menu_items").select("name,category_id");
       if (existingError) throw existingError;
       const categoryNameById = new Map(categoryRows.map(c => [c.id, c.name.trim().toLowerCase()]));
@@ -45,16 +58,22 @@ export default function AdminMenuManager() {
       const lookup = new Map(categoryRows.map(c => [c.name.trim().toLowerCase(), c.id]));
       const missingItems = sourceMenuItems.filter(x => !existingKeys.has(`${x.name.trim().toLowerCase()}::${x.category.trim().toLowerCase()}`));
       if (missingItems.length) {
+        stage = "adding missing menu items";
         const { error: seedError } = await supabase.from("menu_items").insert(missingItems.map((x, i) => ({ category_id: lookup.get(x.category.trim().toLowerCase()) || null, name: x.name, description: x.description, price_kobo: Math.round(x.price * 100), image_url: x.image || null, is_available: true, is_featured: false, sort_order: (existingItems || []).length + i })));
         if (seedError) throw seedError;
         setMessage(`Added ${missingItems.length} missing items from the original menu to the editable catalogue.`);
       }
+      stage = "loading menu catalogue";
       const { data, error: itemError } = await supabase.from("menu_items").select("id,category_id,name,description,price_kobo,image_url,is_available,is_featured,sort_order").order("sort_order");
       if (itemError) throw itemError;
       const hydratedItems = (data || []).map((item: any) => ({ ...item, category: { name: categoryRows.find(c => c.id === item.category_id)?.name || "Uncategorised" } })) as Item[];
       setCategories(categoryRows);
       setItems(hydratedItems);
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not load the menu."); }
+    } catch (e) {
+      const detail = e && typeof e === "object" && "message" in e ? String((e as { message: unknown }).message) : String(e);
+      const code = e && typeof e === "object" && "code" in e ? ` [${String((e as { code: unknown }).code)}]` : "";
+      setError(`Menu loading failed while ${stage}: ${detail || "Unknown error"}${code}`);
+    }
     finally { setBusy(false); }
   }, []);
 
