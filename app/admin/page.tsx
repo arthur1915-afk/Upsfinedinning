@@ -24,7 +24,7 @@ export default function AdminEntryPage() {
     }
     setBusy(true);
     try {
-      const authAlias = cleanUsername + "@members.upsfinedining.invalid";
+      const authAlias = cleanUsername + "@members.upsfinedining.com";
       const { data, error } = await supabase.auth.signInWithPassword({ email: authAlias, password });
       if (error) throw error;
       if (!data.user) throw new Error("We could not verify this account.");
