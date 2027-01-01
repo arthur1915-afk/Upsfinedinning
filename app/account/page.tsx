@@ -38,9 +38,9 @@ export default function AccountPage() {
     }
     setBusy(true);
     try {
-      // Supabase Auth uses an internal, non-deliverable alias for username login.
-      // The customer's real contact email is saved separately in user metadata.
-      const authAlias = cleanUsername + "@members.upsfinedinning.invalid";
+      // Username-based login uses a valid-format internal alias. The contact email
+      // entered by the member is retained separately in user metadata.
+      const authAlias = cleanUsername + "@members.upsfinedining.com";
       if (mode === "register") {
         const { error } = await supabase.auth.signUp({
           email: authAlias,
