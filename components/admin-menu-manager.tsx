@@ -29,19 +29,22 @@ export default function AdminMenuManager() {
       const { data: cats, error: catError } = await supabase.from("menu_categories").select("id,name,sort_order,is_active").order("sort_order");
       if (catError) throw catError;
       let categoryRows = (cats || []) as Category[];
-      if (categoryRows.length === 0) {
-        const names = Array.from(new Set(sourceMenuItems.map(x => x.category)));
-        const { data: inserted, error: insertError } = await supabase.from("menu_categories").insert(names.map((name, i) => ({ name, sort_order: i, is_active: true }))).select("id,name,sort_order,is_active");
+      const existingCategoryNames = new Set(categoryRows.map(c => c.name.trim().toLowerCase()));
+      const missingCategoryNames = Array.from(new Set(sourceMenuItems.map(x => x.category))).filter(name => !existingCategoryNames.has(name.trim().toLowerCase()));
+      if (missingCategoryNames.length) {
+        const { data: inserted, error: insertError } = await supabase.from("menu_categories").insert(missingCategoryNames.map((name, i) => ({ name, sort_order: categoryRows.length + i, is_active: true }))).select("id,name,sort_order,is_active");
         if (insertError) throw insertError;
-        categoryRows = (inserted || []) as Category[];
+        categoryRows = [...categoryRows, ...((inserted || []) as Category[])];
       }
-      const { count: existingCount, error: countError } = await supabase.from("menu_items").select("id", { count: "exact", head: true });
-      if (countError) throw countError;
-      if ((existingCount || 0) === 0) {
-        const lookup = new Map(categoryRows.map(c => [c.name, c.id]));
-        const { error: seedError } = await supabase.from("menu_items").insert(sourceMenuItems.map((x, i) => ({ category_id: lookup.get(x.category) || null, name: x.name, description: x.description, price_kobo: Math.round(x.price * 100), image_url: x.image || null, is_available: true, is_featured: false, sort_order: i })));
+      const { data: existingItems, error: existingError } = await supabase.from("menu_items").select("name,category_id,category:menu_categories(name)");
+      if (existingError) throw existingError;
+      const existingKeys = new Set((existingItems || []).map((item: any) => `${String(item.name || "").trim().toLowerCase()}::${String(item.category?.name || "").trim().toLowerCase()}`));
+      const lookup = new Map(categoryRows.map(c => [c.name.trim().toLowerCase(), c.id]));
+      const missingItems = sourceMenuItems.filter(x => !existingKeys.has(`${x.name.trim().toLowerCase()}::${x.category.trim().toLowerCase()}`));
+      if (missingItems.length) {
+        const { error: seedError } = await supabase.from("menu_items").insert(missingItems.map((x, i) => ({ category_id: lookup.get(x.category.trim().toLowerCase()) || null, name: x.name, description: x.description, price_kobo: Math.round(x.price * 100), image_url: x.image || null, is_available: true, is_featured: false, sort_order: (existingItems || []).length + i })));
         if (seedError) throw seedError;
-        setMessage("Your existing website menu has been copied into the editable database.");
+        setMessage(`Added ${missingItems.length} missing items from the original menu to the editable catalogue.`);
       }
       const { data, error: itemError } = await supabase.from("menu_items").select("id,category_id,name,description,price_kobo,image_url,is_available,is_featured,sort_order,category:menu_categories(name)").order("sort_order");
       if (itemError) throw itemError;
