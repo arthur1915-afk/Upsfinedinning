@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import AdminMenuManager from "@/components/admin-menu-manager";
 import {
@@ -49,18 +50,28 @@ const metrics = [
   { label: "ACTIVE MEMBERS", value: "0", note: "Loyalty programme", icon: Users },
 ];
 
+function isSection(value: string | null): value is Section {
+  return Boolean(value && navigation.some(item => item.id === value));
+}
+
 export default function AdminDashboardPage() {
-  const [section, setSection] = useState<Section>("overview");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const sectionParam = searchParams.get("section");
+  const [section, setSection] = useState<Section>(() => isSection(sectionParam) ? sectionParam : "overview");
+  useEffect(() => {
+    setSection(isSection(sectionParam) ? sectionParam : "overview");
+  }, [sectionParam]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [menuType, setMenuType] = useState<"Food" | "Drinks">("Food");
   const [menuCategory, setMenuCategory] = useState("All");
   const current = descriptions[section];
   const activeCategories = menuType === "Food" ? foodCategories : drinkCategories;
-  const visibleMenuItems = menuItems.filter(item => activeCategories.includes(item.category) && (menuCategory === "All" || item.category === menuCategory) && (item.name.toLowerCase().includes(search.toLowerCase()) || item.description.toLowerCase().includes(search.toLowerCase())));
+
   const groups = ["MAIN", "MANAGEMENT", "INSIGHTS"];
 
-  function choose(id: Section) { setSection(id); setSidebarOpen(false); }
+  function choose(id: Section) { setSection(id); setSidebarOpen(false); router.push(`/admin/dashboard?section=${id}`, { scroll: false }); }
 
   return <main className="min-h-screen bg-[#0c0b0a] text-[#f4f0e8]">
     <aside className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-white/[.08] bg-[#11100e] transition-transform lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
