@@ -51,8 +51,7 @@ export default function AdminMenuManager() {
       }
       const { data, error: itemError } = await supabase.from("menu_items").select("id,category_id,name,description,price_kobo,image_url,is_available,is_featured,sort_order").order("sort_order");
       if (itemError) throw itemError;
-      const categoryNameById = new Map(categoryRows.map(c => [c.id, c.name]));
-      const hydratedItems = (data || []).map((item: any) => ({ ...item, category: { name: categoryNameById.get(item.category_id) || "Uncategorised" } })) as Item[];
+      const hydratedItems = (data || []).map((item: any) => ({ ...item, category: { name: categoryRows.find(c => c.id === item.category_id)?.name || "Uncategorised" } })) as Item[];
       setCategories(categoryRows);
       setItems(hydratedItems);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not load the menu."); }
