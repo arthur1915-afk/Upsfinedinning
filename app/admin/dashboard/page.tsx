@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import AdminMenuManager from "@/components/admin-menu-manager";
 import {
@@ -55,13 +54,16 @@ function isSection(value: string | null): value is Section {
 }
 
 export default function AdminDashboardPage() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const sectionParam = searchParams.get("section");
-  const [section, setSection] = useState<Section>(() => isSection(sectionParam) ? sectionParam : "overview");
+  const [section, setSection] = useState<Section>("overview");
   useEffect(() => {
-    setSection(isSection(sectionParam) ? sectionParam : "overview");
-  }, [sectionParam]);
+    const syncSectionFromUrl = () => {
+      const value = new URLSearchParams(window.location.search).get("section");
+      setSection(isSection(value) ? value : "overview");
+    };
+    syncSectionFromUrl();
+    window.addEventListener("popstate", syncSectionFromUrl);
+    return () => window.removeEventListener("popstate", syncSectionFromUrl);
+  }, []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [menuType, setMenuType] = useState<"Food" | "Drinks">("Food");
@@ -71,7 +73,13 @@ export default function AdminDashboardPage() {
 
   const groups = ["MAIN", "MANAGEMENT", "INSIGHTS"];
 
-  function choose(id: Section) { setSection(id); setSidebarOpen(false); router.push(`/admin/dashboard?section=${id}`, { scroll: false }); }
+  function choose(id: Section) {
+    setSection(id);
+    setSidebarOpen(false);
+    const url = new URL(window.location.href);
+    url.searchParams.set("section", id);
+    window.history.pushState({}, "", url);
+  }
 
   return <main className="min-h-screen bg-[#0c0b0a] text-[#f4f0e8]">
     <aside className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-white/[.08] bg-[#11100e] transition-transform lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
