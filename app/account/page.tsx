@@ -8,7 +8,7 @@ import { supabase, supabaseConfigured } from "@/lib/supabase";
 type Mode = "signin" | "register";
 
 export default function AccountPage() {
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>("register");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
