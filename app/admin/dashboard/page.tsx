@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AdminMenuManager from "@/components/admin-menu-manager";
+import { supabase } from "@/lib/supabase";
 import {
   LayoutDashboard, ClipboardList, UtensilsCrossed, CalendarDays, Users,
   Images, BarChart3, Gift, Settings, Search, Bell, RefreshCw, Plus,
@@ -54,6 +55,32 @@ function isSection(value: string | null): value is Section {
 }
 
 export default function AdminDashboardPage() {
+  const [authReady, setAuthReady] = useState(false);
+  const [authMessage, setAuthMessage] = useState("");
+  useEffect(() => {
+    let active = true;
+    async function verifyStaffSession() {
+      if (!supabase) {
+        if (active) { setAuthMessage("Staff sign-in is unavailable because Supabase is not configured."); setAuthReady(true); }
+        return;
+      }
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session) {
+        window.location.replace("/admin");
+        return;
+      }
+      const { data: staff, error: staffError } = await supabase
+        .from("admin_users").select("is_active").eq("user_id", data.session.user.id).maybeSingle();
+      if (staffError || !staff?.is_active) {
+        await supabase.auth.signOut();
+        window.location.replace("/admin");
+        return;
+      }
+      if (active) setAuthReady(true);
+    }
+    void verifyStaffSession();
+    return () => { active = false; };
+  }, []);
   const [section, setSection] = useState<Section>("overview");
   useEffect(() => {
     const syncSectionFromUrl = () => {
@@ -81,6 +108,8 @@ export default function AdminDashboardPage() {
     window.history.pushState({}, "", url);
   }
 
+  if (!authReady) return <main className="flex min-h-screen items-center justify-center bg-[#0c0b0a] px-6 text-center text-sm text-white/60">{authMessage || "Verifying staff access…"}</main>;
+
   return <main className="min-h-screen bg-[#0c0b0a] text-[#f4f0e8]">
     <aside className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-white/[.08] bg-[#11100e] transition-transform lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
       <div className="flex h-[76px] items-center gap-3 border-b border-white/[.08] px-6">
@@ -99,13 +128,13 @@ export default function AdminDashboardPage() {
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {groups.map(group=><div key={group}><p className="px-3 pb-2 text-[9px] font-bold tracking-[.2em] text-white/30">{group}</p><div className="space-y-1">{navigation.filter(item=>item.group===group).map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>choose(item.id)} className={`flex w-full items-center gap-3 rounded px-3 py-2.5 text-left text-xs transition ${section===item.id?"bg-[#c8a66a]/[.13] text-[#e3c68f]":"text-white/55 hover:bg-white/[.04] hover:text-white"}`}><Icon size={16}/><span>{item.label}</span>{item.id==="orders"&&<span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#c8a66a]"/>}</button>})}</div></div>)}
       </nav>
-      <div className="border-t border-white/[.08] p-4"><Link href="/" className="flex items-center gap-3 px-3 py-2 text-xs text-white/45 hover:text-white"><ArrowUpRight size={15}/> View live website</Link><div className="mt-3 flex items-center gap-3 border-t border-white/[.07] px-2 pt-4"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c8a66a]/15 text-[10px] font-bold text-[#d8bd8c]">D</div><div className="min-w-0 flex-1"><p className="text-xs font-semibold">Dejurist</p><p className="mt-0.5 text-[9px] text-white/35">Super Admin · Preview</p></div><span className="h-1.5 w-1.5 rounded-full bg-amber-400"/></div></div>
+      <div className="border-t border-white/[.08] p-4"><Link href="/" className="flex items-center gap-3 px-3 py-2 text-xs text-white/45 hover:text-white"><ArrowUpRight size={15}/> View live website</Link><div className="mt-3 flex items-center gap-3 border-t border-white/[.07] px-2 pt-4"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c8a66a]/15 text-[10px] font-bold text-[#d8bd8c]">D</div><div className="min-w-0 flex-1"><p className="text-xs font-semibold">Dejurist</p><p className="mt-0.5 text-[9px] text-white/35">Super Admin · Authenticated</p></div><span className="h-1.5 w-1.5 rounded-full bg-amber-400"/></div></div>
     </aside>
     {sidebarOpen&&<button className="fixed inset-0 z-30 bg-black/70 lg:hidden" onClick={()=>setSidebarOpen(false)} aria-label="Close sidebar"/>}
     <div className="min-h-screen lg:pl-[260px]">
       <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-white/[.08] bg-[#0c0b0a]/95 px-5 backdrop-blur sm:px-8">
         <div className="flex items-center gap-3"><button className="text-white/60 lg:hidden" onClick={()=>setSidebarOpen(true)} aria-label="Open menu"><Menu size={20}/></button><div><p className="text-[9px] font-semibold tracking-[.18em] text-white/35">UP’S FINE DINNING / ADMIN</p><p className="mt-1 text-xs text-white/65">{current.eyebrow}</p></div></div>
-        <div className="flex items-center gap-3"><span className="hidden items-center gap-2 text-[10px] text-white/35 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-amber-400"/> PREVIEW MODE</span><button className="flex h-9 w-9 items-center justify-center rounded border border-white/10 text-white/45" aria-label="Notifications"><Bell size={16}/></button><Link href="/" className="hidden border border-white/15 px-4 py-2 text-[9px] font-bold tracking-widest text-white/65 sm:block">EXIT ADMIN</Link></div>
+        <div className="flex items-center gap-3"><span className="hidden items-center gap-2 text-[10px] text-white/35 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-amber-400"/> AUTHENTICATED STAFF</span><button className="flex h-9 w-9 items-center justify-center rounded border border-white/10 text-white/45" aria-label="Notifications"><Bell size={16}/></button><Link href="/" className="hidden border border-white/15 px-4 py-2 text-[9px] font-bold tracking-widest text-white/65 sm:block">EXIT ADMIN</Link></div>
       </header>
       <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-[9px] font-bold tracking-[.22em] text-[#c8a66a]">{current.eyebrow}</p><h1 className="mt-3 font-serif text-3xl tracking-tight sm:text-[38px]">{current.title}</h1><p className="mt-2 max-w-2xl text-xs leading-6 text-white/45">{current.subtitle}</p></div><div className="flex items-center gap-2"><button onClick={()=>setSearch("")} className="flex items-center gap-2 border border-white/10 px-3 py-2.5 text-[10px] text-white/50"><RefreshCw size={13}/> Refresh</button><span className="border border-white/10 px-3 py-2.5 text-[9px] tracking-widest text-white/40">KADUNA · NGN</span></div></div>
