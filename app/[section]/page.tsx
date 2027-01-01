@@ -1,5 +1,5 @@
 "use client";
-import {useMemo,useState} from "react";import {useParams} from "next/navigation";import Link from "next/link";import SiteLayout from "@/components/site-layout";import {categories,menuItems,type MenuItem} from "@/data/menu";import {supabase} from "@/lib/supabase";import {ArrowRight,Plus,Search} from "lucide-react";
+import {useEffect,useMemo,useState} from "react";import {useParams} from "next/navigation";import Link from "next/link";import SiteLayout from "@/components/site-layout";import {categories,menuItems,type MenuItem} from "@/data/menu";import {supabase} from "@/lib/supabase";import {ArrowRight,Plus,Search} from "lucide-react";
 const money=(n:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(n);
 const foodCategories=["Breakfast","Platters","Seafood Boil","Pizza","Rice Dishes","Sauce","Pasta","Pepper Soup","Soup","Grilled","Pepper Meat","Shawarma","Extras","Main Course"];
 const drinkCategories=["Tea","Whiskey","Vodka","Tequila","Champagne","Cognac","Alcoholic Wine","Non-Alcoholic Wine","Energy Drinks","Cocktails","Mocktails","Liqueurs","Soft Drinks","Beer","Smoothies"];
