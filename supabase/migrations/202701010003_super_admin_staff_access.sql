@@ -55,3 +55,20 @@ grant select, insert, update, delete on public.admin_users to authenticated;
 -- registration or self-promotion path is provided.
 comment on table public.admin_users is
   'Restaurant staff access list. Only active super_admin users may grant, change or revoke staff access.';
+
+
+-- Treat both super administrators and authorised staff as staff for the
+-- existing loyalty-management policies.
+create or replace function public.is_loyalty_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.is_admin_user()
+    or exists (
+      select 1 from public.loyalty_staff
+      where user_id = auth.uid() and is_active = true
+    );
+$$;
