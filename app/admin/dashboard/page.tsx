@@ -63,6 +63,9 @@ export default function AdminDashboardPage() {
   const [authChecking, setAuthChecking] = useState(true);
   const [adminName, setAdminName] = useState("Super Admin");
   const [signingOut, setSigningOut] = useState(false);
+  const [overviewOrders, setOverviewOrders] = useState<any[]>([]);
+  const [overviewLoading, setOverviewLoading] = useState(true);
+  const [overviewError, setOverviewError] = useState("");
   async function signOut() {
     if (signingOut) return;
     setSigningOut(true);
@@ -110,6 +113,28 @@ export default function AdminDashboardPage() {
       window.removeEventListener("popstate", syncSectionFromUrl);
     };
   }, []);
+  useEffect(() => {
+    let active = true;
+    async function loadOverview() {
+      if (!supabase) { if (active) { setOverviewError("Supabase is not configured."); setOverviewLoading(false); } return; }
+      const result = await supabase.from("kitchen_orders").select("id,items,subtotal,status,created_at").order("created_at", { ascending: false }).limit(100);
+      if (!active) return;
+      if (result.error) setOverviewError(result.error.message);
+      else setOverviewOrders(result.data || []);
+      setOverviewLoading(false);
+    }
+    void loadOverview();
+    const timer = window.setInterval(() => void loadOverview(), 15000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
+  const todayOrders = overviewOrders.filter(order => new Date(order.created_at).toDateString() === new Date().toDateString());
+  const todayRevenue = todayOrders.filter(order => order.status !== "cancelled").reduce((sum, order) => sum + Number(order.subtotal || 0), 0);
+  const overviewMetrics = [
+    { label: "TODAY’S REVENUE", value: money(todayRevenue), note: "From non-cancelled kitchen orders", icon: BarChart3 },
+    { label: "ORDERS TODAY", value: String(todayOrders.length), note: "Orders received today", icon: ClipboardList },
+    { label: "TABLE RESERVATIONS", value: "—", note: "Reservation summary not connected", icon: CalendarDays },
+    { label: "ACTIVE MEMBERS", value: "—", note: "Loyalty summary not connected", icon: Users },
+  ];
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [menuType, setMenuType] = useState<"Food" | "Drinks">("Food");
@@ -158,7 +183,7 @@ export default function AdminDashboardPage() {
       <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-[9px] font-bold tracking-[.22em] text-[#c8a66a]">{current.eyebrow}</p><h1 className="mt-3 font-serif text-3xl tracking-tight sm:text-[38px]">{current.title}</h1><p className="mt-2 max-w-2xl text-xs leading-6 text-white/45">{current.subtitle}</p></div><div className="flex items-center gap-2"><button onClick={()=>setSearch("")} className="flex items-center gap-2 border border-white/10 px-3 py-2.5 text-[10px] text-white/50"><RefreshCw size={13}/> Refresh</button><span className="border border-white/10 px-3 py-2.5 text-[9px] tracking-widest text-white/40">KADUNA · NGN</span></div></div>
         {section==="staff_access"?<StaffAccessManager />:section==="menu"?<AdminMenuManager />:section==="orders"?<KitchenOrdersManager />:section==="overview"?<>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(metric=>{const Icon=metric.icon;return <article key={metric.label} className="border border-white/[.09] bg-[#151310] p-5"><div className="flex items-center justify-between"><span className="text-[9px] font-bold tracking-[.16em] text-white/40">{metric.label}</span><Icon size={16} className="text-[#c8a66a]"/></div><p className="mt-5 font-serif text-3xl">{metric.value}</p><p className="mt-2 text-[10px] text-white/35">{metric.note}</p></article>})}</div>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{overviewMetrics.map(metric=>{const Icon=metric.icon;return <article key={metric.label} className="border border-white/[.09] bg-[#151310] p-5"><div className="flex items-center justify-between"><span className="text-[9px] font-bold tracking-[.16em] text-white/40">{metric.label}</span><Icon size={16} className="text-[#c8a66a]"/></div><p className="mt-5 font-serif text-3xl">{metric.value}</p><p className="mt-2 text-[10px] text-white/35">{metric.note}</p></article>})}</div>
           <div className="mt-5 grid gap-5 xl:grid-cols-[1.45fr_1fr]"><section className="border border-white/[.09] bg-[#151310]"><div className="flex items-center justify-between border-b border-white/[.07] px-5 py-4"><div><p className="text-xs font-semibold">Recent orders</p><p className="mt-1 text-[10px] text-white/35">Latest customer activity</p></div><button onClick={()=>choose("orders")} className="text-[9px] font-bold tracking-widest text-[#d6b77d]">VIEW ALL</button></div><div className="flex min-h-[220px] flex-col items-center justify-center px-6 text-center"><ClipboardList size={25} className="text-white/20"/><p className="mt-3 text-xs text-white/50">Your recent orders will appear here.</p><p className="mt-1 text-[10px] text-white/30">Connect the ordering service to populate this panel.</p></div></section><section className="border border-white/[.09] bg-[#151310]"><div className="border-b border-white/[.07] px-5 py-4"><p className="text-xs font-semibold">Quick access</p><p className="mt-1 text-[10px] text-white/35">Frequently used areas</p></div><div className="grid grid-cols-2 gap-2 p-4">{[{id:"menu" as Section,label:"Edit menu",icon:UtensilsCrossed},{id:"reservations" as Section,label:"Bookings",icon:CalendarDays},{id:"events" as Section,label:"Add event",icon:CalendarDays},{id:"reports" as Section,label:"View reports",icon:BarChart3}].map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>choose(item.id)} className="flex min-h-[90px] flex-col items-start justify-between border border-white/[.08] p-3 text-left hover:border-[#c8a66a]/50"><Icon size={17} className="text-[#c8a66a]"/><span className="text-[10px] text-white/65">{item.label}</span></button>})}</div></section></div>
           <section className="mt-5 border border-white/[.09] bg-[#151310] p-5"><div className="flex items-center justify-between"><div><p className="text-xs font-semibold">Restaurant operations</p><p className="mt-1 text-[10px] text-white/35">Management areas and setup status</p></div><span className="text-[9px] tracking-widest text-white/35">WORKSPACE</span></div><div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{[{name:"Menu catalogue",detail:"Food, drinks & pricing",id:"menu" as Section},{name:"Reservations",detail:"Tables & guest requests",id:"reservations" as Section},{name:"Events",detail:"Private dining & experiences",id:"events" as Section},{name:"Guest relationships",detail:"Customers & loyalty",id:"customers" as Section}].map(item=><button key={item.id} onClick={()=>choose(item.id)} className="border border-white/[.07] p-4 text-left hover:border-[#c8a66a]/40"><p className="text-xs font-semibold">{item.name}</p><p className="mt-1 text-[10px] text-white/35">{item.detail}</p></button>)}</div></section>
         </>:<section className="mt-8 border border-white/[.09] bg-[#151310] p-5"><p className="text-xs text-white/50">This workspace is not connected yet.</p></section>}
