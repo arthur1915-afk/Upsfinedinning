@@ -34,13 +34,13 @@ export default function LoyaltyRewardsManager(){
   setLoading(true);setError("");
   try{
    const [m,r,t]=await Promise.all([
-    supabase.from("loyalty_members").select("*").order("created_at",{ascending:false}),
-    supabase.from("loyalty_rewards").select("*").order("created_at",{ascending:false}),
-    supabase.from("loyalty_transactions").select("*").order("created_at",{ascending:false}).limit(100)
+    supabase.from("up_loyalty_members").select("*").order("created_at",{ascending:false}),
+    supabase.from("up_loyalty_rewards").select("*").order("created_at",{ascending:false}),
+    supabase.from("up_loyalty_transactions").select("*").order("created_at",{ascending:false}).limit(100)
    ]);
    if(m.error)throw m.error;if(r.error)throw r.error;if(t.error)throw t.error;
    setMembers((m.data||[]) as Member[]);setRewards((r.data||[]) as Reward[]);setTransactions((t.data||[]) as Transaction[]);
-  }catch(e){setError("Unable to load loyalty data. If this is the first setup, run migration 202701030003_loyalty_rewards.sql in Supabase. "+errorText(e));}
+  }catch(e){setError("Unable to load loyalty data. If this is the first setup, run migration 202701030003_up_loyalty_rewards.sql in Supabase. "+errorText(e));}
   finally{setLoading(false);}
  },[]);
  useEffect(()=>{void load();},[load]);
@@ -53,7 +53,7 @@ export default function LoyaltyRewardsManager(){
   if(!supabase||busy)return;
   if(!memberDraft.full_name.trim()){setError("Enter the member’s full name.");return;}
   setBusy(true);setError("");setNotice("");
-  const {error:e}=await supabase.from("loyalty_members").insert({full_name:memberDraft.full_name.trim(),email:memberDraft.email.trim()||null,phone:memberDraft.phone.trim()||null});
+  const {error:e}=await supabase.from("up_loyalty_members").insert({full_name:memberDraft.full_name.trim(),email:memberDraft.email.trim()||null,phone:memberDraft.phone.trim()||null});
   if(e)setError(errorText(e));else{setNotice("Loyalty member added.");setMemberDraft({full_name:"",email:"",phone:""});await load();}
   setBusy(false);
  }
@@ -62,7 +62,7 @@ export default function LoyaltyRewardsManager(){
   const cost=Number(rewardDraft.points_cost),value=Number(rewardDraft.reward_value||0),stock=rewardDraft.stock_limit.trim()===""?null:Number(rewardDraft.stock_limit);
   if(!rewardDraft.name.trim()||!Number.isInteger(cost)||cost<=0||!Number.isFinite(value)||value<0||(stock!==null&&(!Number.isInteger(stock)||stock<0))){setError("Enter a reward name, a positive whole-number points cost, and valid optional values.");return;}
   setBusy(true);setError("");setNotice("");
-  const {error:e}=await supabase.from("loyalty_rewards").insert({name:rewardDraft.name.trim(),description:rewardDraft.description.trim(),points_cost:cost,reward_type:rewardDraft.reward_type,reward_value:value,stock_limit:stock});
+  const {error:e}=await supabase.from("up_loyalty_rewards").insert({name:rewardDraft.name.trim(),description:rewardDraft.description.trim(),points_cost:cost,reward_type:rewardDraft.reward_type,reward_value:value,stock_limit:stock});
   if(e)setError(errorText(e));else{setNotice("Reward created.");setRewardDraft({name:"",description:"",points_cost:"",reward_type:"discount",reward_value:"",stock_limit:""});await load();}
   setBusy(false);
  }
@@ -71,20 +71,20 @@ export default function LoyaltyRewardsManager(){
   const amount=Number(pointsAmount);
   if(!Number.isInteger(amount)||amount===0){setError("Enter a non-zero whole number of points.");return;}
   setBusy(true);setError("");setNotice("");
-  const {error:e}=await supabase.rpc("loyalty_adjust_points",{p_member_id:pointsMember.id,p_points:amount,p_description:pointsReason.trim()||"Manual points adjustment"});
+  const {error:e}=await supabase.rpc("up_loyalty_adjust_points",{p_member_id:pointsMember.id,p_points:amount,p_description:pointsReason.trim()||"Manual points adjustment"});
   if(e)setError(errorText(e));else{setNotice(`${amount>0?"Awarded":"Deducted"} ${Math.abs(amount)} points for ${pointsMember.full_name}.`);setPointsMember(null);setPointsAmount("");setPointsReason("");await load();}
   setBusy(false);
  }
  async function redeem(){
   if(!supabase||!redeemMember||!redeemReward||busy)return;
   setBusy(true);setError("");setNotice("");
-  const {error:e}=await supabase.rpc("loyalty_redeem_reward",{p_member_id:redeemMember.id,p_reward_id:redeemReward});
+  const {error:e}=await supabase.rpc("up_loyalty_redeem_reward",{p_member_id:redeemMember.id,p_reward_id:redeemReward});
   if(e)setError(errorText(e));else{setNotice("Reward redemption recorded and points deducted.");setRedeemMember(null);setRedeemReward("");await load();}
   setBusy(false);
  }
  async function toggleReward(reward:Reward){
   if(!supabase||busy)return;setBusy(true);setError("");setNotice("");
-  const {error:e}=await supabase.from("loyalty_rewards").update({is_active:!reward.is_active,updated_at:new Date().toISOString()}).eq("id",reward.id);
+  const {error:e}=await supabase.from("up_loyalty_rewards").update({is_active:!reward.is_active,updated_at:new Date().toISOString()}).eq("id",reward.id);
   if(e)setError(errorText(e));else{setNotice(reward.is_active?"Reward deactivated.":"Reward activated.");await load();}setBusy(false);
  }
 
