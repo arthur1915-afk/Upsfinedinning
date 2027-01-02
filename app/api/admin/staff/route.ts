@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     const password = String(body.password ?? "");
     if (!/^[a-z0-9_]{3,24}$/.test(username)) return NextResponse.json({ error: "Username must be 3–24 characters using letters, numbers or underscores." }, { status: 400 });
     if (password.length < 8) return NextResponse.json({ error: "Password must contain at least 8 characters." }, { status: 400 });
-    const email = username + "@members.upsfinedining.invalid";
+    const email = username + "@members.upsfinedining.com";
     const { data: created, error: createError } = await db.auth.admin.createUser({
       email, password, email_confirm: true, user_metadata: { username, account_type: "staff" }
     });
