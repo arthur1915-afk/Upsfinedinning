@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import AdminMenuManager from "@/components/admin-menu-manager";
 import KitchenOrdersManager from "@/components/kitchen-orders-manager";
+import LoyaltyRewardsManager from "@/components/loyalty-rewards-manager";
 import { ClipboardList,UtensilsCrossed,CalendarDays,PanelsTopLeft,Users,Images,Gift,BarChart3,Settings,LogOut,ShieldCheck } from "lucide-react";
 
 const sections=[
@@ -57,7 +58,7 @@ export default function StaffPortalPage(){
    <div className="mx-auto max-w-6xl p-5 sm:p-8">{error&&<p className="mb-4 text-xs text-red-300">{error}</p>}
     <div className="mb-5 flex flex-wrap gap-2 md:hidden">{allowed.map(item=><button key={item.id} onClick={()=>setSection(item.id)} className={`border px-3 py-2 text-[10px] ${section===item.id?"border-[#c8a66a] text-[#e3c68f]":"border-white/15 text-white/60"}`}>{item.label}</button>)}</div>
     {!section?<div className="border border-white/10 bg-[#151310] p-6"><ShieldCheck className="text-[#c8a66a]"/><p className="mt-3 text-sm">No sections have been assigned to this account.</p><p className="mt-2 text-xs text-white/45">Contact the Super Admin to request access.</p></div>
-    :section==="menu"?<AdminMenuManager/>:section==="orders"?<KitchenOrdersManager/>:<div className="border border-white/10 bg-[#151310] p-6"><p className="text-sm font-semibold">{current?.label}</p><p className="mt-2 text-xs leading-6 text-white/45">You have been granted access to this section. Its management workspace is not connected yet.</p></div>}
+    :section==="menu"?<AdminMenuManager/>:section==="orders"?<KitchenOrdersManager/>:section==="loyalty"?<LoyaltyRewardsManager/>:<div className="border border-white/10 bg-[#151310] p-6"><p className="text-sm font-semibold">{current?.label}</p><p className="mt-2 text-xs leading-6 text-white/45">You have been granted access to this section. Its management workspace is not connected yet.</p></div>}
    </div>
   </div>
  </main>;
