@@ -30,8 +30,11 @@ async function requireSuperAdmin(request: NextRequest) {
   const db = adminClient();
   const { data: { user }, error } = await db.auth.getUser(token);
   if (error || !user) throw new Error("Your session is invalid. Please sign in again.");
-  const { data: admin } = await db.from("admin_users").select("role,is_active").eq("user_id", user.id).maybeSingle();
-  if (!admin || admin.role !== "super_admin" || !admin.is_active) throw new Error("Only an active Super Admin can manage staff.");
+  const { data: admin, error: adminError } = await db.from("admin_users").select("role,is_active").eq("user_id", user.id).maybeSingle();
+  if (adminError) throw new Error("Could not verify your admin profile: " + adminError.message);
+  if (!admin) throw new Error("Your signed-in account has no matching admin_users profile. Sign out and back in, then contact the database administrator if this continues.");
+  if (admin.role !== "super_admin") throw new Error("Your admin profile role is \"" + String(admin.role) + "\"; staff management requires \"super_admin\".");
+  if (!admin.is_active) throw new Error("Your Super Admin profile is currently inactive.");
   return { db, user };
 }
 export async function GET(request: NextRequest) {
