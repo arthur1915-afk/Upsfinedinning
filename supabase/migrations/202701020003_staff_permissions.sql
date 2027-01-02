@@ -66,3 +66,15 @@ $$;
 
 comment on column public.admin_users.permissions is
   'JSON permission map by section, for example {"orders":{"view":true,"edit":true}}. Super admins always have full access.';
+
+-- Kitchen orders: viewing and changing status are separate permissions.
+drop policy if exists "Admins can view kitchen orders" on public.kitchen_orders;
+create policy "Admins can view kitchen orders"
+  on public.kitchen_orders for select to authenticated
+  using (public.has_admin_permission('orders','view') or public.has_admin_permission('orders','edit'));
+
+drop policy if exists "Admins can update kitchen orders" on public.kitchen_orders;
+create policy "Admins can update kitchen orders"
+  on public.kitchen_orders for update to authenticated
+  using (public.has_admin_permission('orders','edit'))
+  with check (public.has_admin_permission('orders','edit'));
