@@ -16,3 +16,22 @@
 
 /* Discreet staff entry: intentionally subtle, not an access-control mechanism. */
 .noir-admin-corner{position:fixed;right:12px;bottom:10px;z-index:60;border:1px solid rgba(200,166,106,.22);padding:5px 8px;color:rgba(200,166,106,.28);font-size:7px;letter-spacing:.16em;transition:color .2s,border-color .2s}.noir-admin-corner:hover,.noir-admin-corner:focus-visible{color:#c8a66a;border-color:#c8a66a;outline:none}
+
+
+/* Compact mobile menu: two dishes per row with shorter image and card height. */
+@media(max-width:639px){
+  .noir-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .noir-menu-grid .noir-dish{min-width:0}
+  .noir-menu-grid .noir-dish-image{height:112px}
+  .noir-menu-grid .noir-dish>div:last-child{padding:10px}
+  .noir-menu-grid .noir-dish h3{font-size:14px;line-height:1.2}
+  .noir-menu-grid .noir-dish b{font-size:9px}
+  .noir-menu-grid .noir-dish p{display:-webkit-box;min-height:0;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-top:6px;font-size:9px;line-height:1.45}
+  .noir-menu-grid .noir-dish .noir-add-to-cart{margin-top:9px;padding:9px 5px;font-size:8px;letter-spacing:.1em}
+  .noir-menu-grid .noir-dish-image>span{top:6px;left:6px;padding:4px 6px;font-size:9px}
+  .noir-menu-grid .noir-dish-image small{right:6px;bottom:6px;padding:4px 6px;font-size:6px}
+  .noir-categories{gap:6px;padding:12px 0}
+  .noir-categories button{padding:8px 10px;font-size:7px}
+  .noir-menu-switch{margin-top:16px}
+  .noir-menu-grid+.text-center{padding-block:28px}
+}
