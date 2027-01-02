@@ -1,68 +1,58 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback,useEffect,useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { ShieldCheck, UserPlus, Save, RefreshCw, UserX, KeyRound } from "lucide-react";
+import { ShieldCheck,UserPlus,Save,RefreshCw,UserX,KeyRound,ClipboardList,UtensilsCrossed,CalendarDays,PanelsTopLeft,Users,Images,Gift,BarChart3,Settings,Eye,CheckCircle2,LockKeyhole,UserRoundCog,Palette } from "lucide-react";
 
-const sections = [
-  ["orders","Orders"],["menu","Menu management"],["reservations","Reservations"],["events","Events & experiences"],
-  ["customers","Customers"],["gallery","Gallery"],["loyalty","Loyalty & rewards"],["reports","Sales reports"],["settings","Settings"]
+const sections=[
+ ["orders","Orders",ClipboardList,"#60a5fa","rgba(96,165,250,.13)"],
+ ["menu","Menu management",UtensilsCrossed,"#fbbf24","rgba(251,191,36,.13)"],
+ ["reservations","Reservations",CalendarDays,"#c084fc","rgba(192,132,252,.13)"],
+ ["events","Events & experiences",PanelsTopLeft,"#fb7185","rgba(251,113,133,.13)"],
+ ["customers","Customers",Users,"#34d399","rgba(52,211,153,.13)"],
+ ["gallery","Gallery",Images,"#a78bfa","rgba(167,139,250,.13)"],
+ ["loyalty","Loyalty & rewards",Gift,"#f472b6","rgba(244,114,182,.13)"],
+ ["reports","Sales reports",BarChart3,"#2dd4bf","rgba(45,212,191,.13)"],
+ ["settings","Settings",Settings,"#94a3b8","rgba(148,163,184,.13)"]
 ] as const;
-type Section = typeof sections[number][0];
-type Permissions = Record<string,{view:boolean;edit:boolean}>;
-type Staff = {user_id:string;username:string;role:string;is_active:boolean;permissions:Permissions;created_at:string};
-const blankPermissions = ():Permissions => Object.fromEntries(sections.map(([key])=>[key,{view:false,edit:false}]));
+type Section=typeof sections[number][0];
+type Permissions=Record<string,{view:boolean;edit:boolean}>;
+type Staff={user_id:string;username:string;role:string;is_active:boolean;permissions:Permissions;created_at:string};
+const blankPermissions=():Permissions=>Object.fromEntries(sections.map(([key])=>[key,{view:false,edit:false}]));
 
-export default function StaffAccessManager() {
-  const [staff,setStaff]=useState<Staff[]>([]);
-  const [loading,setLoading]=useState(true);
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState("");
-  const [notice,setNotice]=useState("");
-  const [username,setUsername]=useState("");
-  const [password,setPassword]=useState("");
-  const [permissions,setPermissions]=useState<Permissions>(blankPermissions);
-  const [editing,setEditing]=useState<string|null>(null);
-  const [draft,setDraft]=useState<Permissions>(blankPermissions);
-  const [resetUser,setResetUser]=useState<string|null>(null);
-  const [newPassword,setNewPassword]=useState("");
-
-  const request=useCallback(async (method:"GET"|"POST"|"PATCH",body?:unknown)=>{
-    if(!supabase) throw new Error("Supabase is not configured.");
-    const {data:{session}}=await supabase.auth.getSession();
-    if(!session?.access_token) throw new Error("Please sign in again.");
-    const response=await fetch("/api/admin/staff",{method,headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},...(body?{body:JSON.stringify(body)}:{})});
-    const result=await response.json();
-    if(!response.ok) throw new Error(result.error||"Request failed.");
-    return result;
-  },[]);
-  const load=useCallback(async()=>{setLoading(true);setError("");try{const result=await request("GET");setStaff(result.staff||[]);}catch(e){setError(e instanceof Error?e.message:"Unable to load staff.");}finally{setLoading(false);}},[request]);
-  useEffect(()=>{void load();},[load]);
-  function toggle(setter:(v:Permissions)=>void,current:Permissions,key:string,field:"view"|"edit"){
-    const row=current[key]||{view:false,edit:false};const next={...row,[field]:!row[field]};
-    if(field==="edit"&&next.edit)next.view=true;
-    if(field==="view"&&!next.view)next.edit=false;
-    setter({...current,[key]:next});
-  }
-  async function create(){setBusy(true);setError("");setNotice("");try{await request("POST",{username,password,permissions});setUsername("");setPassword("");setPermissions(blankPermissions());setNotice("Staff account created.");await load();}catch(e){setError(e instanceof Error?e.message:"Unable to create account.");}finally{setBusy(false);}}
-  async function save(userId:string){setBusy(true);setError("");try{await request("PATCH",{userId,permissions:draft});setNotice("Permissions saved.");setEditing(null);await load();}catch(e){setError(e instanceof Error?e.message:"Unable to save permissions.");}finally{setBusy(false);}}
-  async function activate(userId:string,is_active:boolean){setBusy(true);try{await request("PATCH",{userId,is_active});setNotice(is_active?"Staff account activated.":"Staff account suspended.");await load();}catch(e){setError(e instanceof Error?e.message:"Unable to update account.");}finally{setBusy(false);}}
-  async function reset(){if(!resetUser)return;setBusy(true);try{await request("PATCH",{userId:resetUser,password:newPassword});setNotice("Password reset.");setResetUser(null);setNewPassword("");}catch(e){setError(e instanceof Error?e.message:"Unable to reset password.");}finally{setBusy(false);}}
-  const permissionGrid=(value:Permissions,setter:(v:Permissions)=>void)=><div className="mt-3 grid gap-2 sm:grid-cols-2">{sections.map(([key,label])=>{const row=value[key]||{view:false,edit:false};return <div key={key} className="flex items-center justify-between gap-2 border border-white/10 px-3 py-2"><span className="text-xs text-white/75">{label}</span><div className="flex gap-3 text-[10px]"><label className="flex items-center gap-1"><input type="checkbox" checked={row.view} onChange={()=>toggle(setter,value,key,"view")}/> View</label><label className="flex items-center gap-1"><input type="checkbox" checked={row.edit} onChange={()=>toggle(setter,value,key,"edit")}/> Edit</label></div></div>})}</div>;
-  return <div className="mt-8 space-y-6">
-    <section className="border border-white/10 bg-[#151310] p-5 sm:p-6"><div className="flex items-center gap-3"><ShieldCheck className="text-[#c8a66a]"/><div><h2 className="text-sm font-semibold">Staff access control</h2><p className="mt-1 text-[10px] text-white/40">Create accounts and grant access only to the areas each person needs.</p></div></div>
-      {error&&<p className="mt-4 border border-red-400/30 p-3 text-xs text-red-200">{error}</p>}{notice&&<p className="mt-4 border border-emerald-400/20 p-3 text-xs text-emerald-200">{notice}</p>}
-      <div className="mt-5 grid gap-3 sm:grid-cols-2"><label className="text-[10px] text-white/55">USERNAME<input value={username} onChange={e=>setUsername(e.target.value)} placeholder="e.g. floor_manager" className="mt-2 w-full border border-white/15 bg-[#0c0b0a] p-3 text-sm text-white"/></label><label className="text-[10px] text-white/55">TEMPORARY PASSWORD<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" className="mt-2 w-full border border-white/15 bg-[#0c0b0a] p-3 text-sm text-white"/></label></div>
-      <div className="mt-5"><p className="text-[10px] font-bold tracking-widest text-[#c8a66a]">NEW STAFF PERMISSIONS</p>{permissionGrid(permissions,setPermissions)}</div>
-      <button disabled={busy||!username.trim()||password.length<8} onClick={()=>void create()} className="mt-5 flex items-center gap-2 bg-[#c8a66a] px-5 py-3 text-xs font-bold text-black disabled:opacity-40"><UserPlus size={15}/> CREATE STAFF ACCOUNT</button>
-    </section>
-    <section className="border border-white/10 bg-[#151310] p-5 sm:p-6"><div className="flex items-center justify-between"><div><h2 className="text-sm font-semibold">Staff accounts</h2><p className="mt-1 text-[10px] text-white/40">Manage access, permissions and account status.</p></div><button onClick={()=>void load()} className="flex items-center gap-2 text-[10px] text-white/50"><RefreshCw size={13}/> Refresh</button></div>
-      {loading?<p className="py-8 text-xs text-white/40">Loading staff…</p>:staff.length===0?<p className="py-8 text-xs text-white/40">No staff accounts have been created yet.</p>:<div className="mt-4 space-y-3">{staff.map(person=><article key={person.user_id} className="border border-white/10 p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">{person.username}</p><p className="mt-1 text-[10px] text-white/40">{person.role==="super_admin"?"Super Admin":"Staff Admin"} · {new Date(person.created_at).toLocaleDateString()}</p></div><span className={person.is_active?"text-[10px] text-emerald-300":"text-[10px] text-red-300"}>{person.is_active?"ACTIVE":"SUSPENDED"}</span></div>
-        {person.role==="staff"&&<><div className="mt-3 flex flex-wrap gap-2"><button onClick={()=>{setEditing(editing===person.user_id?null:person.user_id);setDraft(person.permissions||blankPermissions());}} className="border border-white/15 px-3 py-2 text-[10px] text-white/70"><Save size={12} className="mr-1 inline"/> {editing===person.user_id?"Close permissions":"Manage permissions"}</button><button onClick={()=>activate(person.user_id,!person.is_active)} disabled={busy} className="border border-white/15 px-3 py-2 text-[10px] text-white/70"><UserX size={12} className="mr-1 inline"/> {person.is_active?"Suspend":"Activate"}</button><button onClick={()=>setResetUser(person.user_id)} className="border border-white/15 px-3 py-2 text-[10px] text-white/70"><KeyRound size={12} className="mr-1 inline"/> Reset password</button></div>
-          {editing===person.user_id&&<div className="mt-4 border-t border-white/10 pt-3"><p className="text-[10px] font-bold tracking-widest text-[#c8a66a]">MODULE PERMISSIONS</p>{permissionGrid(draft,setDraft)}<button disabled={busy} onClick={()=>void save(person.user_id)} className="mt-4 bg-[#c8a66a] px-4 py-2 text-[10px] font-bold text-black">SAVE PERMISSIONS</button></div>}
-        </>}
-      </article>)}</div>}
-    </section>
-    {resetUser&&<div className="border border-[#c8a66a]/30 bg-[#151310] p-4"><p className="text-xs font-semibold">Reset staff password</p><input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="New password (8+ characters)" className="mt-3 w-full border border-white/15 bg-[#0c0b0a] p-3 text-sm"/><div className="mt-3 flex gap-2"><button onClick={()=>void reset()} disabled={busy||newPassword.length<8} className="bg-[#c8a66a] px-4 py-2 text-[10px] font-bold text-black disabled:opacity-40">RESET PASSWORD</button><button onClick={()=>setResetUser(null)} className="border border-white/15 px-4 py-2 text-[10px]">CANCEL</button></div></div>}
-  </div>;
+export default function StaffAccessManager(){
+ const [staff,setStaff]=useState<Staff[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
+ const [error,setError]=useState(""),[notice,setNotice]=useState(""),[username,setUsername]=useState(""),[password,setPassword]=useState("");
+ const [permissions,setPermissions]=useState<Permissions>(blankPermissions),[editing,setEditing]=useState<string|null>(null),[draft,setDraft]=useState<Permissions>(blankPermissions);
+ const [resetUser,setResetUser]=useState<string|null>(null),[newPassword,setNewPassword]=useState("");
+ const request=useCallback(async(method:"GET"|"POST"|"PATCH",body?:unknown)=>{if(!supabase)throw new Error("Supabase is not configured.");const {data:{session}}=await supabase.auth.getSession();if(!session?.access_token)throw new Error("Please sign in again.");const response=await fetch("/api/admin/staff",{method,headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},...(body?{body:JSON.stringify(body)}:{})});const result=await response.json();if(!response.ok)throw new Error(result.error||"Request failed.");return result;},[]);
+ const load=useCallback(async()=>{setLoading(true);setError("");try{const result=await request("GET");setStaff(result.staff||[]);}catch(e){setError(e instanceof Error?e.message:"Unable to load staff.");}finally{setLoading(false);}},[request]);
+ useEffect(()=>{void load();},[load]);
+ function toggle(setter:(v:Permissions)=>void,current:Permissions,key:string,field:"view"|"edit"){const row=current[key]||{view:false,edit:false};const next={...row,[field]:!row[field]};if(field==="edit"&&next.edit)next.view=true;if(field==="view"&&!next.view)next.edit=false;setter({...current,[key]:next});}
+ async function create(){setBusy(true);setError("");setNotice("");try{await request("POST",{username,password,permissions});setUsername("");setPassword("");setPermissions(blankPermissions());setNotice("Staff account created successfully.");await load();}catch(e){setError(e instanceof Error?e.message:"Unable to create account.");}finally{setBusy(false);}}
+ async function save(userId:string){setBusy(true);setError("");try{await request("PATCH",{userId,permissions:draft});setNotice("Permissions saved successfully.");setEditing(null);await load();}catch(e){setError(e instanceof Error?e.message:"Unable to save permissions.");}finally{setBusy(false);}}
+ async function activate(userId:string,is_active:boolean){setBusy(true);try{await request("PATCH",{userId,is_active});setNotice(is_active?"Staff account activated.":"Staff account suspended.");await load();}catch(e){setError(e instanceof Error?e.message:"Unable to update account.");}finally{setBusy(false);}}
+ async function reset(){if(!resetUser)return;setBusy(true);try{await request("PATCH",{userId:resetUser,password:newPassword});setNotice("Password reset successfully.");setResetUser(null);setNewPassword("");}catch(e){setError(e instanceof Error?e.message:"Unable to reset password.");}finally{setBusy(false);}}
+ const permissionGrid=(value:Permissions,setter:(v:Permissions)=>void)=><div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{sections.map(([key,label,Icon,color,bg])=>{const row=value[key]||{view:false,edit:false};return <div key={key} className="flex items-center gap-3 rounded-xl border border-white/[.08] bg-white/[.025] p-3"><div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{color,background:bg}}><Icon size={17}/></div><div className="min-w-0 flex-1"><p className="text-[11px] font-semibold text-white/80">{label}</p><div className="mt-2 flex gap-3 text-[10px] text-white/55"><label className="flex items-center gap-1.5"><input type="checkbox" checked={row.view} onChange={()=>toggle(setter,value,key,"view")} className="accent-[#c8a66a]"/> View</label><label className="flex items-center gap-1.5"><input type="checkbox" checked={row.edit} onChange={()=>toggle(setter,value,key,"edit")} className="accent-[#c8a66a]"/> Edit</label></div></div></div>})}</div>;
+ return <div className="mt-8 space-y-6">
+  <div className="grid gap-3 sm:grid-cols-3">
+   <div className="rounded-2xl border border-sky-400/20 bg-gradient-to-br from-sky-400/[.12] to-[#151310] p-4"><div className="flex items-center justify-between"><span className="text-[9px] font-bold tracking-widest text-sky-200/70">TOTAL ACCOUNTS</span><Users className="text-sky-300" size={19}/></div><p className="mt-3 font-serif text-3xl">{staff.filter(x=>x.role==="staff").length}</p><p className="mt-1 text-[10px] text-white/40">Staff profiles created</p></div>
+   <div className="rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-emerald-400/[.12] to-[#151310] p-4"><div className="flex items-center justify-between"><span className="text-[9px] font-bold tracking-widest text-emerald-200/70">ACTIVE STAFF</span><CheckCircle2 className="text-emerald-300" size={19}/></div><p className="mt-3 font-serif text-3xl">{staff.filter(x=>x.role==="staff"&&x.is_active).length}</p><p className="mt-1 text-[10px] text-white/40">Accounts currently enabled</p></div>
+   <div className="rounded-2xl border border-violet-400/20 bg-gradient-to-br from-violet-400/[.12] to-[#151310] p-4"><div className="flex items-center justify-between"><span className="text-[9px] font-bold tracking-widest text-violet-200/70">ACCESS MODULES</span><LockKeyhole className="text-violet-300" size={19}/></div><p className="mt-3 font-serif text-3xl">{sections.length}</p><p className="mt-1 text-[10px] text-white/40">Individually controlled areas</p></div>
+  </div>
+  <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#151310]"><div className="flex items-center gap-3 border-b border-white/[.08] bg-gradient-to-r from-[#c8a66a]/[.12] to-transparent p-5"><div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#c8a66a]/15 text-[#e2c58e]"><UserRoundCog size={21}/></div><div><h2 className="text-sm font-semibold">Create a staff account</h2><p className="mt-1 text-[10px] text-white/45">Set login details and choose the sections this person can access.</p></div><Palette className="ml-auto text-[#c8a66a]/60" size={19}/></div>
+   <div className="p-5 sm:p-6">{error&&<p className="mb-4 rounded-lg border border-red-400/30 bg-red-500/[.07] p-3 text-xs text-red-200">{error}</p>}{notice&&<p className="mb-4 rounded-lg border border-emerald-400/20 bg-emerald-500/[.06] p-3 text-xs text-emerald-200">{notice}</p>}
+    <div className="grid gap-3 sm:grid-cols-2"><label className="text-[9px] font-bold tracking-widest text-white/50">USERNAME<input value={username} onChange={e=>setUsername(e.target.value)} placeholder="e.g. floor_manager" className="mt-2 w-full rounded-lg border border-white/10 bg-[#0c0b0a] p-3 text-sm text-white outline-none focus:border-[#c8a66a]"/></label><label className="text-[9px] font-bold tracking-widest text-white/50">TEMPORARY PASSWORD<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" className="mt-2 w-full rounded-lg border border-white/10 bg-[#0c0b0a] p-3 text-sm text-white outline-none focus:border-[#c8a66a]"/></label></div>
+    <div className="mt-6"><div className="flex items-center gap-2"><ShieldCheck size={15} className="text-[#c8a66a]"/><p className="text-[10px] font-bold tracking-widest text-[#c8a66a]">CHOOSE PERMISSIONS</p></div>{permissionGrid(permissions,setPermissions)}</div>
+    <button disabled={busy||!username.trim()||password.length<8} onClick={()=>void create()} className="mt-5 flex items-center gap-2 rounded-lg bg-[#c8a66a] px-5 py-3 text-[10px] font-extrabold tracking-wider text-[#17130d] shadow-lg shadow-[#c8a66a]/10 transition hover:bg-[#e2c58e] disabled:opacity-40"><UserPlus size={15}/> CREATE STAFF ACCOUNT</button>
+   </div>
+  </section>
+  <section className="rounded-2xl border border-white/10 bg-[#151310] p-5 sm:p-6"><div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-400/10 text-indigo-300"><Users size={19}/></div><div><h2 className="text-sm font-semibold">Staff directory</h2><p className="mt-1 text-[10px] text-white/40">Manage each account's permissions and status.</p></div></div><button onClick={()=>void load()} className="flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-[10px] text-white/55 hover:border-white/25"><RefreshCw size={13}/> Refresh</button></div>
+   {loading?<p className="py-8 text-xs text-white/40">Loading staff…</p>:staff.length===0?<div className="flex flex-col items-center py-10 text-center"><Users className="text-white/20" size={28}/><p className="mt-3 text-xs text-white/50">No staff accounts created yet.</p></div>:<div className="mt-5 grid gap-3 lg:grid-cols-2">{staff.map(person=><article key={person.user_id} className="rounded-xl border border-white/[.08] bg-white/[.025] p-4"><div className="flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#c8a66a]/30 to-violet-400/20 text-sm font-bold text-[#e7ce9d]">{person.username.slice(0,1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{person.username}</p><p className="mt-1 text-[9px] text-white/40">{person.role==="super_admin"?"Super Admin":"Staff Admin"} · Created {new Date(person.created_at).toLocaleDateString()}</p></div><span className={`rounded-full px-2.5 py-1 text-[8px] font-bold tracking-wider ${person.is_active?"bg-emerald-400/10 text-emerald-300":"bg-rose-400/10 text-rose-300"}`}>{person.is_active?"ACTIVE":"SUSPENDED"}</span></div>
+    {person.role==="staff"&&<><div className="mt-4 flex flex-wrap gap-2"><button onClick={()=>{setEditing(editing===person.user_id?null:person.user_id);setDraft(person.permissions||blankPermissions());}} className="flex items-center gap-1.5 rounded-lg border border-violet-300/20 bg-violet-400/[.07] px-3 py-2 text-[9px] text-violet-200"><Save size={12}/>{editing===person.user_id?"Close":"Permissions"}</button><button onClick={()=>void activate(person.user_id,!person.is_active)} disabled={busy} className="flex items-center gap-1.5 rounded-lg border border-amber-300/20 bg-amber-400/[.06] px-3 py-2 text-[9px] text-amber-200"><UserX size={12}/>{person.is_active?"Suspend":"Activate"}</button><button onClick={()=>setResetUser(person.user_id)} className="flex items-center gap-1.5 rounded-lg border border-sky-300/20 bg-sky-400/[.06] px-3 py-2 text-[9px] text-sky-200"><KeyRound size={12}/>Reset password</button></div>
+    {editing===person.user_id&&<div className="mt-4 border-t border-white/10 pt-4"><p className="text-[10px] font-bold tracking-widest text-[#c8a66a]">UPDATE MODULE ACCESS</p>{permissionGrid(draft,setDraft)}<button disabled={busy} onClick={()=>void save(person.user_id)} className="mt-4 flex items-center gap-2 rounded-lg bg-[#c8a66a] px-4 py-2.5 text-[9px] font-extrabold text-black"><Save size={13}/> SAVE PERMISSIONS</button></div>}</>}
+   </article>)}</div>}
+  </section>
+  {resetUser&&<section className="rounded-xl border border-sky-300/20 bg-sky-400/[.05] p-4"><p className="text-xs font-semibold">Reset staff password</p><input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="New password (8+ characters)" className="mt-3 w-full rounded-lg border border-white/15 bg-[#0c0b0a] p-3 text-sm"/><div className="mt-3 flex gap-2"><button onClick={()=>void reset()} disabled={busy||newPassword.length<8} className="rounded-lg bg-sky-300 px-4 py-2 text-[10px] font-bold text-slate-950 disabled:opacity-40">RESET PASSWORD</button><button onClick={()=>setResetUser(null)} className="rounded-lg border border-white/15 px-4 py-2 text-[10px]">CANCEL</button></div></section>}
+ </div>;
 }
