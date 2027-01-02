@@ -30,9 +30,17 @@ async function requireSuperAdmin(request: NextRequest) {
   const db = adminClient();
   const { data: { user }, error } = await db.auth.getUser(token);
   if (error || !user) throw new Error("Your session is invalid. Please sign in again.");
-  const { data: admin, error: adminError } = await db.from("admin_users").select("role,is_active").eq("user_id", user.id).maybeSingle();
-  if (adminError) throw new Error("Could not verify your admin profile: " + adminError.message);
-  if (!admin) throw new Error("Your signed-in account has no matching admin_users profile. Sign out and back in, then contact the database administrator if this continues.");
+  // Verify the caller's own profile with their authenticated JWT. This follows
+  // the same own-row RLS path used by the admin dashboard, rather than relying
+  // on service-role table grants for the authorization check.
+  const userDb = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { global: { headers: { Authorization: "Bearer " + token } }, auth: { autoRefreshToken: false, persistSession: false } }
+  );
+  const { data: admin, error: adminError } = await userDb.from("admin_users").select("role,is_active").eq("user_id", user.id).maybeSingle();
+  if (adminError) throw new Error("Could not verify your admin profile with your signed-in session: " + adminError.message);
+  if (!admin) throw new Error("Your signed-in account has no matching admin_users profile.");
   if (admin.role !== "super_admin") throw new Error("Your admin profile role is \"" + String(admin.role) + "\"; staff management requires \"super_admin\".");
   if (!admin.is_active) throw new Error("Your Super Admin profile is currently inactive.");
   return { db, user };
