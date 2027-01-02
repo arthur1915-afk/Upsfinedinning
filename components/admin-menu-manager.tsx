@@ -47,10 +47,10 @@ export default function AdminMenuManager() {
         return;
       }
       stage = "checking staff permissions";
-      const { data: staff, error: staffError } = await supabase.from("admin_users").select("is_active").eq("user_id", sessionData.session.user.id).maybeSingle();
+      const { data: staff, error: staffError } = await supabase.from("admin_users").select("is_active,role,permissions").eq("user_id", sessionData.session.user.id).maybeSingle();
       if (staffError) throw staffError;
       if (!staff?.is_active) throw new Error("This signed-in account is not an active admin_users record. Ask the Super Admin to activate staff access.");
-      setCanEdit(true);
+      setCanEdit(staff.role === "super_admin" || staff.permissions?.menu?.edit === true);
       stage = "loading menu categories";
       const { data: cats, error: catError } = await supabase.from("menu_categories").select("id,name,sort_order,is_active").order("sort_order");
       if (catError) throw catError;
