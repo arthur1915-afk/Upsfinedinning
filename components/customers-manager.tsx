@@ -40,7 +40,9 @@ export default function CustomersManager(){
    supabase.from("reservations").select("id,customer_name,phone,email,reservation_date,created_at").order("created_at",{ascending:false}).limit(2000),
    supabase.from("loyalty_accounts").select("id,user_id,customer_name,customer_email,customer_phone,points_balance").limit(2000)
   ]);
-  const staffResult=await supabase.rpc("get_restaurant_staff_user_ids");\n  const failures=[ordersResult.error,reservationsResult.error,loyaltyResult.error,staffResult.error].filter(Boolean);\n  const staffIds=new Set<string>((staffResult.data||[]).map((row:any)=>typeof row==="string"?row:row.user_id).filter(Boolean));
+  const staffResult=await supabase.rpc("get_restaurant_staff_user_ids");
+  const failures=[ordersResult.error,reservationsResult.error,loyaltyResult.error,staffResult.error].filter(Boolean);
+  const staffIds=new Set<string>((staffResult.data||[]).map((row:any)=>typeof row==="string"?row:row.user_id).filter(Boolean));
   const map=new Map<string,Customer>();
   const get=(name:string,email:string,phone:string)=>{
    const key=keyFor(email,phone,name)||"unknown";
