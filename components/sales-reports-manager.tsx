@@ -57,7 +57,7 @@ export default function SalesReportsManager() {
     return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
   },[valid]);
   const exportCsv = () => {
-    const rows=[["Order ID","Date","Status","Subtotal"],...filtered.map(o=>[o.id,new Date(o.created_at).toISOString(),o.status,String(o.subtotal||0)])];
+    const rows=[["Order ID","Date","Order status","Order value NGN","Payment status","Amount paid NGN","Refunded NGN","Payment method","Outstanding NGN"],...filtered.map(o=>[o.id,new Date(o.created_at).toISOString(),o.status,String(o.subtotal||0),o.payment_status||"unpaid",String(o.amount_paid||0),String(o.refunded_amount||0),o.payment_method||"",String(Math.max(0,Number(o.subtotal||0)-Number(o.amount_paid||0)))])];
     const csv=rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\n");
     const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="ups-sales-report.csv";a.click();URL.revokeObjectURL(url);
   };
