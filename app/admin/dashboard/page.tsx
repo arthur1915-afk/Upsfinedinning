@@ -10,7 +10,7 @@ import {
   LayoutDashboard, ClipboardList, UtensilsCrossed, CalendarDays, Users,
   Images, BarChart3, Gift, Settings, Search, Bell, RefreshCw, Plus,
   ArrowUpRight, Clock3, CheckCircle2, ChefHat, ChevronDown, Menu, X,
-  MapPin, Wine, PanelsTopLeft
+  MapPin, Wine, PanelsTopLeft, LogOut
 } from "lucide-react";
 
 type Section = "overview" | "orders" | "menu" | "reservations" | "events" | "customers" | "gallery" | "loyalty" | "reports" | "settings" | "staff_access";
@@ -62,6 +62,16 @@ export default function AdminDashboardPage() {
   const [section, setSection] = useState<Section>("overview");
   const [authChecking, setAuthChecking] = useState(true);
   const [adminName, setAdminName] = useState("Super Admin");
+  const [signingOut, setSigningOut] = useState(false);
+  async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await supabase?.auth.signOut();
+    } finally {
+      window.location.replace("/admin");
+    }
+  }
   useEffect(() => {
     const syncSectionFromUrl = () => {
       const value = new URLSearchParams(window.location.search).get("section");
@@ -143,7 +153,7 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen lg:pl-[260px]">
       <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between border-b border-white/[.08] bg-[#0c0b0a]/95 px-5 backdrop-blur sm:px-8">
         <div className="flex items-center gap-3"><button className="text-white/60 lg:hidden" onClick={()=>setSidebarOpen(true)} aria-label="Open menu"><Menu size={20}/></button><div><p className="text-[9px] font-semibold tracking-[.18em] text-white/35">UP’S FINE DINNING / ADMIN</p><p className="mt-1 text-xs text-white/65">{current.eyebrow}</p></div></div>
-        <div className="flex items-center gap-3"><span className="hidden items-center gap-2 text-[10px] text-white/35 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-amber-400"/> PUBLIC MENU PREVIEW</span><button className="flex h-9 w-9 items-center justify-center rounded border border-white/10 text-white/45" aria-label="Notifications"><Bell size={16}/></button><Link href="/" className="hidden border border-white/15 px-4 py-2 text-[9px] font-bold tracking-widest text-white/65 sm:block">EXIT ADMIN</Link></div>
+        <div className="flex items-center gap-3"><span className="hidden items-center gap-2 text-[10px] text-white/35 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-amber-400"/> PUBLIC MENU PREVIEW</span><button className="flex h-9 w-9 items-center justify-center rounded border border-white/10 text-white/45" aria-label="Notifications"><Bell size={16}/></button><button onClick={() => void signOut()} disabled={signingOut} className="flex items-center gap-2 border border-[#c8a66a]/35 px-3 py-2 text-[9px] font-bold tracking-widest text-[#d8bd8c] transition hover:bg-[#c8a66a]/10 disabled:opacity-50"><LogOut size={13}/>{signingOut ? "SIGNING OUT…" : "LOG OUT"}</button></div>
       </header>
       <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 lg:px-10">
         <div className="flex flex-wrap items-end justify-between gap-5"><div><p className="text-[9px] font-bold tracking-[.22em] text-[#c8a66a]">{current.eyebrow}</p><h1 className="mt-3 font-serif text-3xl tracking-tight sm:text-[38px]">{current.title}</h1><p className="mt-2 max-w-2xl text-xs leading-6 text-white/45">{current.subtitle}</p></div><div className="flex items-center gap-2"><button onClick={()=>setSearch("")} className="flex items-center gap-2 border border-white/10 px-3 py-2.5 text-[10px] text-white/50"><RefreshCw size={13}/> Refresh</button><span className="border border-white/10 px-3 py-2.5 text-[9px] tracking-widest text-white/40">KADUNA · NGN</span></div></div>
