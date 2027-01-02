@@ -78,3 +78,9 @@ create policy "Admins can update kitchen orders"
   on public.kitchen_orders for update to authenticated
   using (public.has_admin_permission('orders','edit'))
   with check (public.has_admin_permission('orders','edit'));
+
+-- Staff can read only their own access record; only Super Admins can list all staff.
+drop policy if exists "Admins can read admin users" on public.admin_users;
+create policy "Users read own admin profile or super admins read all"
+  on public.admin_users for select to authenticated
+  using (user_id = auth.uid() or public.is_super_admin());
