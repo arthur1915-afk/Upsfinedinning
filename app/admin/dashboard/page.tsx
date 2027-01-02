@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import AdminMenuManager from "@/components/admin-menu-manager";
 import KitchenOrdersManager from "@/components/kitchen-orders-manager";
+import { supabase } from "@/lib/supabase";
 import {
   LayoutDashboard, ClipboardList, UtensilsCrossed, CalendarDays, Users,
   Images, BarChart3, Gift, Settings, Search, Bell, RefreshCw, Plus,
@@ -55,8 +56,9 @@ function isSection(value: string | null): value is Section {
 }
 
 export default function AdminDashboardPage() {
-  // Dashboard may be viewed without signing in; menu editing remains staff-only.
   const [section, setSection] = useState<Section>("overview");
+  const [authChecking, setAuthChecking] = useState(true);
+  const [adminName, setAdminName] = useState("Super Admin");
   useEffect(() => {
     const syncSectionFromUrl = () => {
       const value = new URLSearchParams(window.location.search).get("section");
@@ -64,7 +66,36 @@ export default function AdminDashboardPage() {
     };
     syncSectionFromUrl();
     window.addEventListener("popstate", syncSectionFromUrl);
-    return () => window.removeEventListener("popstate", syncSectionFromUrl);
+    let active = true;
+    async function verifySuperAdmin() {
+      if (!supabase) {
+        window.location.replace("/admin");
+        return;
+      }
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        window.location.replace("/admin");
+        return;
+      }
+      const { data: admin, error } = await supabase
+        .from("admin_users")
+        .select("username,role,is_active")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+      if (!active) return;
+      if (error || !admin || admin.role !== "super_admin" || !admin.is_active) {
+        await supabase.auth.signOut();
+        window.location.replace("/admin");
+        return;
+      }
+      setAdminName(admin.username || "Dejurist");
+      setAuthChecking(false);
+    }
+    void verifySuperAdmin();
+    return () => {
+      active = false;
+      window.removeEventListener("popstate", syncSectionFromUrl);
+    };
   }, []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -82,6 +113,8 @@ export default function AdminDashboardPage() {
     url.searchParams.set("section", id);
     window.history.pushState({}, "", url);
   }
+
+  if (authChecking) return <main className="flex min-h-screen items-center justify-center bg-[#0c0b0a] text-xs tracking-widest text-[#c8a66a]">VERIFYING ADMIN ACCESS…</main>;
 
   return <main className="min-h-screen bg-[#0c0b0a] text-[#f4f0e8]">
     <aside className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-white/[.08] bg-[#11100e] transition-transform lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
@@ -101,7 +134,7 @@ export default function AdminDashboardPage() {
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {groups.map(group=><div key={group}><p className="px-3 pb-2 text-[9px] font-bold tracking-[.2em] text-white/30">{group}</p><div className="space-y-1">{navigation.filter(item=>item.group===group).map(item=>{const Icon=item.icon;return <button key={item.id} onClick={()=>choose(item.id)} className={`flex w-full items-center gap-3 rounded px-3 py-2.5 text-left text-xs transition ${section===item.id?"bg-[#c8a66a]/[.13] text-[#e3c68f]":"text-white/55 hover:bg-white/[.04] hover:text-white"}`}><Icon size={16}/><span>{item.label}</span>{item.id==="orders"&&<span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#c8a66a]"/>}</button>})}</div></div>)}
       </nav>
-      <div className="border-t border-white/[.08] p-4"><Link href="/" className="flex items-center gap-3 px-3 py-2 text-xs text-white/45 hover:text-white"><ArrowUpRight size={15}/> View live website</Link><div className="mt-3 flex items-center gap-3 border-t border-white/[.07] px-2 pt-4"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c8a66a]/15 text-[10px] font-bold text-[#d8bd8c]">D</div><div className="min-w-0 flex-1"><p className="text-xs font-semibold">Dejurist</p><p className="mt-0.5 text-[9px] text-white/35">Menu preview · Read only</p></div><span className="h-1.5 w-1.5 rounded-full bg-amber-400"/></div></div>
+      <div className="border-t border-white/[.08] p-4"><Link href="/" className="flex items-center gap-3 px-3 py-2 text-xs text-white/45 hover:text-white"><ArrowUpRight size={15}/> View live website</Link><div className="mt-3 flex items-center gap-3 border-t border-white/[.07] px-2 pt-4"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#c8a66a]/15 text-[10px] font-bold text-[#d8bd8c]">D</div><div className="min-w-0 flex-1"><p className="text-xs font-semibold">{adminName}</p><p className="mt-0.5 text-[9px] text-white/35">Super Admin · Full access</p></div><span className="h-1.5 w-1.5 rounded-full bg-amber-400"/></div></div>
     </aside>
     {sidebarOpen&&<button className="fixed inset-0 z-30 bg-black/70 lg:hidden" onClick={()=>setSidebarOpen(false)} aria-label="Close sidebar"/>}
     <div className="min-h-screen lg:pl-[260px]">
