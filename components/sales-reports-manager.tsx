@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { RefreshCw, TrendingUp, ShoppingBag, Wallet, CalendarDays, Download, AlertCircle } from "lucide-react";
 
-type ReportOrder = { id: string; items: Array<{name?:string;quantity?:number}>; subtotal: number; status: string; created_at: string };
+type ReportOrder = { id: string; items: Array<{name?:string;quantity?:number}>; subtotal: number; status: string; created_at: string; payment_status: string; amount_paid: number; refunded_amount: number; payment_method: string|null };
 type Period = "7" | "30" | "90" | "all";
 const money = (value:number) => new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format(value);
 const dayKey = (date:Date) => date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
@@ -15,14 +15,25 @@ export default function SalesReportsManager() {
   const [error,setError] = useState("");
   const [period,setPeriod] = useState<Period>("7");
   const [lastUpdated,setLastUpdated] = useState<Date|null>(null);
+  const [savingPayment,setSavingPayment] = useState<string|null>(null);
+  const [paymentMessage,setPaymentMessage] = useState("");
   const load = useCallback(async () => {
     if (!supabase) { setError("Supabase is not configured."); setLoading(false); return; }
     setLoading(true); setError("");
-    const {data,error:queryError} = await supabase.from("kitchen_orders").select("id,items,subtotal,status,created_at").order("created_at",{ascending:false}).limit(5000);
+    const {data,error:queryError} = await supabase.from("kitchen_orders").select("id,items,subtotal,status,created_at,payment_status,amount_paid,refunded_amount,payment_method").order("created_at",{ascending:false}).limit(5000);
     if(queryError) {setError(queryError.message);setOrders([]);} else {setOrders((data||[]) as ReportOrder[]);setLastUpdated(new Date());}
     setLoading(false);
   },[]);
   useEffect(()=>{void load();const timer=window.setInterval(()=>void load(),30000);return()=>window.clearInterval(timer);},[load]);
+  const updatePayment = async (order: ReportOrder, changes: Record<string,unknown>) => {
+    if (!supabase) return;
+    setSavingPayment(order.id); setPaymentMessage("");
+    const payload = { payment_status: order.payment_status || "unpaid", amount_paid: Number(order.amount_paid || 0), refunded_amount: Number(order.refunded_amount || 0), payment_method: order.payment_method || null, ...changes };
+    const { error: updateError } = await supabase.from("kitchen_orders").update(payload).eq("id", order.id);
+    if (updateError) setPaymentMessage("Payment update failed: " + updateError.message);
+    else { setOrders(current => current.map(item => item.id === order.id ? { ...item, ...payload } as ReportOrder : item)); setPaymentMessage("Payment record saved."); }
+    setSavingPayment(null);
+  };
   const filtered = useMemo(()=>{
     if(period==="all") return orders;
     const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-Number(period)+1); cutoff.setHours(0,0,0,0);
@@ -31,6 +42,9 @@ export default function SalesReportsManager() {
   const valid = filtered.filter(o=>o.status!=="cancelled");
   const revenue = valid.reduce((sum,o)=>sum+Number(o.subtotal||0),0);
   const average = valid.length ? revenue/valid.length : 0;
+  const cashCollected = valid.reduce((sum,o)=>sum+Math.max(0,Number(o.amount_paid||0)-Number(o.refunded_amount||0)),0);
+  const outstanding = valid.reduce((sum,o)=>sum+Math.max(0,Number(o.subtotal||0)-Number(o.amount_paid||0)),0);
+  const refunds = valid.reduce((sum,o)=>sum+Number(o.refunded_amount||0),0);
   const daily = useMemo(()=>{
     const days = period==="7" ? 7 : period==="30" ? 30 : period==="90" ? 90 : 30;
     const start = new Date(); start.setHours(0,0,0,0); start.setDate(start.getDate()-days+1);
@@ -47,7 +61,7 @@ export default function SalesReportsManager() {
     const csv=rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")).join("\n");
     const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="ups-sales-report.csv";a.click();URL.revokeObjectURL(url);
   };
-  const cards=[{label:"ORDER VALUE",value:money(revenue),note:"Non-cancelled order subtotals; not payment-verified",icon:Wallet},{label:"ORDERS RECEIVED",value:String(filtered.length),note:"Selected reporting period",icon:ShoppingBag},{label:"AVERAGE ORDER VALUE",value:money(average),note:"Per non-cancelled order",icon:TrendingUp},{label:"CANCELLED ORDERS",value:String(filtered.filter(o=>o.status==="cancelled").length),note:"Excluded from gross sales",icon:CalendarDays}];
+  const cards=[{label:"ORDER VALUE",value:money(revenue),note:"Non-cancelled order subtotals",icon:Wallet},{label:"PAYMENTS RECEIVED",value:money(cashCollected),note:"Recorded payments less refunds",icon:ShoppingBag},{label:"OUTSTANDING BALANCE",value:money(outstanding),note:"Order value less amount received",icon:TrendingUp},{label:"REFUNDS ISSUED",value:money(refunds),note:"Manually recorded refunds",icon:CalendarDays}];
   return <section className="mt-8 space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3 border border-white/[.09] bg-[#151310] p-4 sm:p-5">
       <div><p className="text-xs font-semibold">Sales performance</p><p className="mt-1 text-[10px] text-white/40">Order value, order volume and menu performance · Nigerian naira</p></div>
