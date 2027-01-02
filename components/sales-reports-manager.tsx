@@ -54,7 +54,7 @@ export default function SalesReportsManager() {
   const topItems = useMemo(()=>{
     const map = new Map<string,number>();
     valid.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(item=>{const name=item.name||"Menu item";map.set(name,(map.get(name)||0)+Number(item.quantity||1));}));
-    return [...map.entries()].sort((a,b)=>b[1]-a[1]).slice(0,6);
+    return Array.from(map.entries()).sort((a,b)=>b[1]-a[1]).slice(0,6);
   },[valid]);
   const exportCsv = () => {
     const rows=[["Order ID","Date","Order status","Order value NGN","Payment status","Amount paid NGN","Refunded NGN","Payment method","Outstanding NGN"],...filtered.map(o=>[o.id,new Date(o.created_at).toISOString(),o.status,String(o.subtotal||0),o.payment_status||"unpaid",String(o.amount_paid||0),String(o.refunded_amount||0),o.payment_method||"",String(Math.max(0,Number(o.subtotal||0)-Number(o.amount_paid||0)))])];
