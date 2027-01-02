@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { menuItems as sourceMenuItems } from "@/data/menu";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
-import { Plus, Pencil, Trash2, X, Save, Search, RefreshCw, Eye, EyeOff } from "lucide-react";
+import { Plus, Pencil, Trash2, X, Save, Search, RefreshCw, Eye, EyeOff, Upload } from "lucide-react";
 
 type Category = { id: string; name: string; sort_order: number; is_active: boolean };
 type Item = { id: string; category_id: string | null; name: string; description: string | null; price_kobo: number; image_url: string | null; is_available: boolean; is_featured: boolean; sort_order: number; category?: { name: string } | null };
@@ -99,6 +99,24 @@ export default function AdminMenuManager() {
   const visibleCategories = useMemo(() => categories.filter(c => kind === "Food" ? foodNames.includes(c.name) : !foodNames.includes(c.name)), [categories, kind]);
   const filtered = items.filter(item => visibleCategories.some(c => c.id === item.category_id) && (categoryFilter === "All" || item.category_id === categoryFilter) && (item.name.toLowerCase().includes(query.toLowerCase()) || (item.description || "").toLowerCase().includes(query.toLowerCase())));
 
+  async function uploadImage(file: File) {
+    if (!supabase || !draft) return;
+    if (!file.type.startsWith("image/")) { setError("Please choose an image file."); return; }
+    if (file.size > 8 * 1024 * 1024) { setError("Image must be 8 MB or smaller."); return; }
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]+/g, "-");
+      const path = `menu/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+      const { error: uploadError } = await supabase.storage.from("menu-images").upload(path, file, { cacheControl: "3600", upsert: false, contentType: file.type });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("menu-images").getPublicUrl(path);
+      setDraft(current => current ? { ...current, image_url: data.publicUrl } : current);
+      setMessage("Image uploaded. Save the menu item to apply it.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Image upload failed. Check the menu-images storage bucket and permissions.");
+    } finally { setBusy(false); }
+  }
+
   async function save() {
     if (!supabase || !draft) return;
     const price = Number(draft.price);
@@ -142,7 +160,19 @@ export default function AdminMenuManager() {
       <label className="text-[10px] text-white/55">ITEM NAME<input value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} className="mt-2 w-full border border-white/15 bg-black/30 p-3 text-sm text-white"/></label>
       <label className="text-[10px] text-white/55">CATEGORY<select value={draft.category_id} onChange={e=>setDraft({...draft,category_id:e.target.value})} className="mt-2 w-full border border-white/15 bg-[#11100e] p-3 text-sm text-white">{visibleCategories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       <label className="text-[10px] text-white/55">PRICE (₦)<input type="number" min="0" step="1" value={draft.price} onChange={e=>setDraft({...draft,price:e.target.value})} className="mt-2 w-full border border-white/15 bg-black/30 p-3 text-sm text-white"/></label>
-      <label className="text-[10px] text-white/55">IMAGE URL<input value={draft.image_url} onChange={e=>setDraft({...draft,image_url:e.target.value})} placeholder="https://..." className="mt-2 w-full border border-white/15 bg-black/30 p-3 text-sm text-white"/></label>
+      <div className="text-[10px] text-white/55">MENU PHOTO
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <label className="flex cursor-pointer items-center gap-2 border border-[#c8a66a]/50 bg-[#c8a66a]/10 px-4 py-3 text-xs font-semibold text-[#e4c58e] hover:bg-[#c8a66a]/20">
+            <Upload size={15}/> {busy ? "UPLOADING…" : "UPLOAD PHOTO"}
+            <input type="file" accept="image/*" disabled={busy} onChange={e=>{const file=e.target.files?.[0]; if(file) void uploadImage(file); e.currentTarget.value="";}} className="sr-only"/>
+          </label>
+          <span className="text-[10px] text-white/35">JPG, PNG, WEBP · Max 8 MB</span>
+        </div>
+        <label className="mt-3 block">Or paste an image URL
+          <input value={draft.image_url} onChange={e=>setDraft({...draft,image_url:e.target.value})} placeholder="https://..." className="mt-2 w-full border border-white/15 bg-black/30 p-3 text-sm text-white"/>
+        </label>
+        {draft.image_url && <div className="mt-3 flex items-center gap-3"><img src={draft.image_url} alt="Menu photo preview" className="h-20 w-20 rounded border border-white/15 object-cover"/><span className="text-[10px] text-white/40">Photo preview</span><button type="button" onClick={()=>setDraft({...draft,image_url:""})} className="border border-white/15 px-2 py-1 text-[10px]">REMOVE</button></div>}
+      </div>
       <label className="text-[10px] text-white/55 sm:col-span-2">DESCRIPTION<textarea value={draft.description} onChange={e=>setDraft({...draft,description:e.target.value})} rows={3} className="mt-2 w-full border border-white/15 bg-black/30 p-3 text-sm text-white"/></label>
       <label className="flex items-center gap-2 text-xs text-white/60"><input type="checkbox" checked={draft.is_available} onChange={e=>setDraft({...draft,is_available:e.target.checked})}/> Available on website</label>
       <label className="flex items-center gap-2 text-xs text-white/60"><input type="checkbox" checked={draft.is_featured} onChange={e=>setDraft({...draft,is_featured:e.target.checked})}/> Featured item</label>
