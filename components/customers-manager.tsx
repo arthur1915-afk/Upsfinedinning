@@ -61,6 +61,7 @@ export default function CustomersManager(){
    if(activity&&(!c.lastActivity||new Date(activity)>new Date(c.lastActivity)))c.lastActivity=activity;
   }
   for(const row of (loyaltyResult.data||[]) as LoyaltyRow[]){
+   if(row.user_id && staffIds.has(row.user_id)) continue;
    const c=get(normal(row.customer_name),normal(row.customer_email),normal(row.customer_phone));
    c.points=Number(row.points_balance||0);c.sources.push("Loyalty");
   }
