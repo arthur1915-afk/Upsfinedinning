@@ -25,7 +25,7 @@ function adminClient() {
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 async function requireSuperAdmin(request: NextRequest) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) throw new Error("Please sign in again.");
   const db = adminClient();
   const { data: { user }, error } = await db.auth.getUser(token);
