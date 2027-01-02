@@ -21,7 +21,7 @@ export default function SalesReportsManager() {
     if (!supabase) { setError("Supabase is not configured."); setLoading(false); return; }
     setLoading(true); setError("");
     const {data,error:queryError} = await supabase.from("kitchen_orders").select("id,items,subtotal,status,created_at,payment_status,amount_paid,refunded_amount,payment_method").order("created_at",{ascending:false}).limit(5000);
-    if(queryError) {setError(queryError.message);setOrders([]);} else {setOrders((data||[]) as ReportOrder[]);setLastUpdated(new Date());}
+    if(queryError) { const message=queryError.message||"Unknown database error"; const missingPaymentSchema=/payment_status|amount_paid|refunded_amount|payment_method|schema cache|column .* does not exist/i.test(message); setError(missingPaymentSchema ? "Payment tracking database setup is incomplete. In Supabase, open SQL Editor and run the migration supabase/migrations/202701030001_order_payment_tracking.sql, then refresh this page. Details: "+message : message); setOrders([]);} else {setOrders((data||[]) as ReportOrder[]);setLastUpdated(new Date());}
     setLoading(false);
   },[]);
   useEffect(()=>{void load();const timer=window.setInterval(()=>void load(),30000);return()=>window.clearInterval(timer);},[load]);
